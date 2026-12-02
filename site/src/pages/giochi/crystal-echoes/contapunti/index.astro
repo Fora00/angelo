@@ -1,0 +1,161 @@
+---
+import PreviewNote from "@factory/design-system/components/PreviewNote.astro";
+import { review } from "../../../../lib/review.ts";
+/**
+ * Crystal Echoes score pad (rulebook p. 12 and p. 14). A JS exception
+ * (DECISIONS 2026-12-02): src/scripts/ce-segnapunti.ts, logic in
+ * lib/crystal-echoes/ranking.ts. Without JavaScript the page states the rule.
+ */
+import CrystalEchoesApp from "../../../../components/CrystalEchoesApp.astro";
+import { url } from "../../../../lib/path.ts";
+
+const communityPath = url("/giochi/crystal-echoes/contapunti/comunita/");
+---
+
+<CrystalEchoesApp
+  title="Segnapunti Crystal Echoes"
+  description="Il segnapunti di Crystal Echoes nel browser: scrivi i punti delle Comunità, conta la più bassa di ogni giocatore, applica gli spareggi. Da 2 a 10 giocatori."
+  current="pad"
+  crumb="Segnapunti"
+>
+  <Fragment slot="title"><PreviewNote note={review.scorer} label={review.label}>Segnapunti</PreviewNote></Fragment>
+
+  <div class="ce-nojs" data-nojs>
+    <p>Il segnapunti funziona con JavaScript attivo. La regola, intanto:</p>
+    <p>
+      ogni Comunità vale la somma degli Echo più i punti Armonia. Ogni giocatore prende i punti della sua
+      Comunità <strong>più bassa</strong>; vince il punteggio più alto. In caso di pareggio vince chi ha la Comunità più
+      alta migliore, poi chi ha meno carte speciali (♛) nella Comunità più bassa; altrimenti vincono tutti.
+      In due giocatori ognuno ha una sola Comunità e un pareggio è una vittoria di entrambi.
+    </p>
+  </div>
+
+  <div id="ce-pad" class="pad" data-calc={communityPath} hidden>
+    <section class="ce-card" aria-labelledby="pad-players-title">
+      <h2 id="pad-players-title">1. Giocatori</h2>
+      <p class="ce-hint">In ordine di posto attorno al tavolo.</p>
+      <div class="pad-count">
+        <button type="button" class="ce-label" data-count="-1" aria-label="Un giocatore in meno">−</button>
+        <p id="pad-count" aria-live="polite">3 giocatori</p>
+        <button type="button" class="ce-label" data-count="1" aria-label="Un giocatore in più">+</button>
+      </div>
+      <ol id="pad-names" class="pad-list"></ol>
+    </section>
+
+    <section class="ce-card" aria-labelledby="pad-points-title">
+      <h2 id="pad-points-title">2. Punti delle Comunità</h2>
+      <p id="pad-mode" class="ce-hint"></p>
+      <ol id="pad-points" class="pad-list"></ol>
+    </section>
+
+    <section class="ce-card pad-result" aria-labelledby="pad-result-title">
+      <h2 id="pad-result-title">3. Classifica</h2>
+      <p id="pad-winner" class="pad-winner"></p>
+      <fieldset id="pad-specials" class="pad-specials" hidden>
+        <legend>Spareggio: carte speciali (♛)</legend>
+        <p class="ce-hint">
+          Pareggio anche sulla Comunità più alta: vince chi ha meno carte speciali nella Comunità più bassa.
+        </p>
+        <ol id="pad-specials-list" class="pad-list"></ol>
+      </fieldset>
+      <ol id="pad-ranking" class="pad-ranking"></ol>
+      <div class="ce-row">
+        <button type="button" id="pad-new" class="ce-label">Nuova partita</button>
+      </div>
+    </section>
+  </div>
+</CrystalEchoesApp>
+
+<script>
+  import "../../../../scripts/ce-segnapunti.ts";
+</script>
+
+<style is:global>
+  .pad {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 60rem) {
+    .pad {
+      grid-template-columns: 1fr 1fr 1.1fr;
+      align-items: start;
+    }
+  }
+  .pad-count {
+    display: grid;
+    grid-template-columns: 4rem 1fr 4rem;
+    align-items: center;
+    text-align: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+  }
+  .pad-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .pad-list label {
+    display: block;
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+  }
+  .pad-field {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    align-items: end;
+  }
+  .pad-calc {
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 0.75rem 0.25rem;
+  }
+  .pad-winner {
+    font-size: 1.2rem;
+    margin: 0 0 0.75rem;
+  }
+  .pad-specials {
+    border: 2px dashed #b89c66;
+    border-radius: 0.6rem;
+    padding: 0.75rem;
+    margin: 0 0 0.75rem;
+  }
+  .pad-specials legend {
+    padding: 0 0.25rem;
+  }
+  .pad-ranking {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .pad-ranking li {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr auto;
+    gap: 0.5rem;
+    align-items: center;
+    background: var(--ce-cell);
+    border: 1px solid var(--ce-line);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .pad-ranking .is-winner {
+    border: 3px solid #b8860b;
+  }
+  .pad-place {
+    font-size: 1.3rem;
+  }
+  .pad-final {
+    font-size: 1.4rem;
+    text-align: right;
+  }
+  .pad-final small {
+    display: block;
+    font-size: 0.8rem;
+  }
+</style>

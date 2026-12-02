@@ -1,0 +1,93 @@
+# Builds the site and publishes it on GitHub Pages (Settings → Pages → Source:
+# GitHub Actions). On push to main or by hand. NOT pushed anywhere yet: this file
+# is ready for the day the user creates the repo.
+#
+# A PREVIEW build (PUBLIC_DEMO=1): noindex on every page, robots `Disallow: /`,
+# no sitemap. The studio's real site is still WordPress at purpleinkgames.com;
+# Angelo decides between the two after seeing this. If he picks this one, point
+# the domain here, set site.config.ts's default origin to the real domain and
+# drop PUBLIC_DEMO and SITE_ORIGIN.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-${{ github.ref }}"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Version from `packageManager` in package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Refuses a hand-edited vendor/ (it must come from `pnpm sync angelo` in the factory).
+      - run: pnpm vendor:check
+
+      - name: Type check
+        run: pnpm check
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # base_path is "/<repo>" on github.io, "" on a custom domain.
+      - name: Build
+        run: pnpm build
+        env:
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}/
+          PUBLIC_DEMO: "1"
+
+      # 100 KB first visit per page, every built page (vendor/scripts/budget.mjs).
+      - name: Budget (100 KB first visit)
+        run: pnpm budget --base "${{ steps.pages.outputs.base_path }}/"
+
+      # WCAG 2 AA over every built page, light AND dark. Runner's Chrome, no download.
+      - name: Accessibility gate (pa11y-ci, light + dark)
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+        run: pnpm a11y --base "${{ steps.pages.outputs.base_path }}/"
+
+      # No sideways scroll and 24 px targets at 320/390/768/1280 px (vendor/scripts/responsive.mjs).
+      - name: Responsive gate
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+        run: pnpm responsive --base "${{ steps.pages.outputs.base_path }}/"
+
+      - name: Upload artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,29 @@
+{
+  "name": "angelo-project",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "dev": "pnpm --filter angelo dev",
+    "build": "pnpm --filter angelo build",
+    "preview": "pnpm --filter angelo preview",
+    "check": "pnpm -r --if-present check",
+    "test": "pnpm -r --if-present test",
+    "budget": "node vendor/scripts/budget.mjs --dist site/dist",
+    "a11y": "node vendor/scripts/a11y.mjs --package angelo --dist site/dist",
+    "responsive": "node vendor/scripts/responsive.mjs --package angelo --dist site/dist",
+    "vendor:check": "node vendor/scripts/vendor-check.mjs",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "golive": "node vendor/scripts/golive.mjs"
+  },
+  "devDependencies": {
+    "astro": "^7.4.13",
+    "typescript": "^7.0.2"
+  },
+  "factory": {
+    "stage": "preview"
+  }
+}

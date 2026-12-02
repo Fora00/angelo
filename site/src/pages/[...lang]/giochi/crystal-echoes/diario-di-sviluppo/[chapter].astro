@@ -1,0 +1,105 @@
+---
+import type { GetStaticPaths } from "astro";
+import type { CollectionEntry } from "astro:content";
+import Container from "@factory/design-system/components/Container.astro";
+import Section from "@factory/design-system/components/Section.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import { breadcrumbsLd } from "@factory/common";
+
+import BaseLayout from "../../../../../layouts/BaseLayout.astro";
+import GameTheme from "../../../../../components/GameTheme.astro";
+import DiaryBlocks from "../../../../../components/DiaryBlocks.astro";
+import { OG_WIDTH, OG_HEIGHT } from "../../../../../lib/og.ts";
+import { site } from "../../../../../site.config.ts";
+import { url } from "../../../../../lib/path.ts";
+import { LOCALES, langParam, useLocale } from "../../../../../lib/locale.ts";
+import { GAME_ID, crystalEchoes } from "../../../../../lib/crystalvale.ts";
+import { chapters, chapterPath, diaryPath } from "../../../../../lib/diary.ts";
+import { frontmatter as diaryIt } from "../../../../../content/pages/diario.md";
+import { frontmatter as diaryEn } from "../../../../../content/en/pages/diario.md";
+
+type Chapter = { id: string; data: CollectionEntry<"diary">["data"] };
+
+interface Props {
+  index: number;
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const all = await chapters();
+  return LOCALES.flatMap((locale) =>
+    all.map((chapter, index) => ({ params: { lang: langParam(locale), chapter: chapter.id }, props: { index } })),
+  );
+};
+
+const { index } = Astro.props;
+const { locale, t, lp } = useLocale(Astro);
+const diary = locale === "en" ? diaryEn : diaryIt;
+const all = await chapters(locale);
+const chapter = all[index];
+const total = all.length;
+const prev: Chapter | undefined = all[index - 1];
+const next: Chapter | undefined = all[index + 1];
+const game = await crystalEchoes(locale);
+
+const jsonLd = [
+  breadcrumbsLd(site, [
+    { name: t("nav.home"), path: lp("/") },
+    { name: t("games.title"), path: lp("/giochi/") },
+    { name: game.data.title, path: lp(`/giochi/${GAME_ID}/`) },
+    { name: diary.title, path: diaryPath(locale) },
+    { name: chapter.data.title },
+  ]),
+];
+
+const og = { src: url(`/og/${GAME_ID}.jpeg`), alt: game.data.coverAlt, width: OG_WIDTH, height: OG_HEIGHT };
+---
+
+<BaseLayout
+  title={`${chapter.data.title} · ${diary.title} · ${game.data.title}`}
+  description={chapter.data.summary}
+  jsonLd={jsonLd}
+  image={og}
+  gameScope={GAME_ID}
+  bilingual
+>
+  <GameTheme slot="head" scope={GAME_ID} theme={game.data.theme} />
+
+  <main id="main">
+    <Section space="md" as="article">
+      <Container width="reading">
+        <Stack gap="md">
+          <a href={diaryPath(locale)} class="inline-block py-1 text-sm text-accent underline underline-offset-4">← {diary.title}</a>
+          <p class="text-sm font-semibold text-accent">
+            {t("diary.chapter")} {chapter.data.order} {t("diary.of")} {total}
+          </p>
+          <Heading level={1}>{chapter.data.title}</Heading>
+          <DiaryBlocks blocks={chapter.data.blocks} />
+
+          <nav aria-label={t("diary.nav")} class="mt-8 border-t border-line pt-6">
+            <ul class="flex list-none flex-wrap justify-between gap-4 p-0">
+              <li>
+                {prev && (
+                  <a href={chapterPath(prev.id, locale)} class="text-accent underline underline-offset-4">
+                    ← {prev.data.title}
+                  </a>
+                )}
+              </li>
+              <li>
+                {next ? (
+                  <a href={chapterPath(next.id, locale)} class="text-accent underline underline-offset-4">
+                    {next.data.title} →
+                  </a>
+                ) : (
+                  <a href={diaryPath(locale)} class="text-accent underline underline-offset-4">
+                    {t("diary.backToIndex")}
+                  </a>
+                )}
+              </li>
+            </ul>
+          </nav>
+        </Stack>
+      </Container>
+    </Section>
+  </main>
+</BaseLayout>

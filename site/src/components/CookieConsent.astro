@@ -1,0 +1,121 @@
+---
+import Container from "@factory/design-system/components/Container.astro";
+import { useLocale } from "../lib/locale.ts";
+import { GA_ID, CONSENT_KEY, analyticsOn } from "../lib/analytics.ts";
+
+/**
+ * Consent banner + Google Analytics loader. A JS exception (DECISIONS
+ * 2026-12-01), progressive enhancement: the banner is `hidden` in the HTML, so
+ * without JavaScript nothing shows and Analytics never loads.
+ *
+ * - First visit: the banner appears. "Accetta" and "Rifiuta" have the same
+ *   weight (no nudging: the Garante's guidelines).
+ * - "Accetta": gtag.js is fetched and configured, ad signals denied.
+ * - "Rifiuta": nothing loads; if Analytics had been accepted before, its _ga
+ *   cookies are deleted and the page reloads so the tag is gone.
+ * - The choice lives in localStorage; "Preferenze cookie" in the footer
+ *   (rendered hidden, revealed by this script) reopens the banner.
+ */
+const { t, lp } = useLocale(Astro);
+---
+
+{
+  analyticsOn && (
+    <>
+      <div
+        id="consent"
+        hidden
+        role="region"
+        aria-label={t("consent.label")}
+        class="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface-raised py-4 shadow-lg"
+      >
+        <Container>
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p class="max-w-reading text-sm text-ink text-pretty">
+              {t("consent.text")}{" "}
+              <a href={lp("/privacy-and-policy/")} class="text-accent underline underline-offset-2">
+                {t("footer.privacy")}
+              </a>
+            </p>
+            <div class="flex shrink-0 gap-3">
+              <button
+                type="button"
+                data-consent="denied"
+                class="rounded-full border border-ink px-5 py-2 text-sm font-semibold text-ink hover:bg-surface-muted"
+              >
+                {t("consent.deny")}
+              </button>
+              <button
+                type="button"
+                data-consent="granted"
+                class="rounded-full border border-ink px-5 py-2 text-sm font-semibold text-ink hover:bg-surface-muted"
+              >
+                {t("consent.accept")}
+              </button>
+            </div>
+          </div>
+        </Container>
+      </div>
+
+      <script is:inline define:vars={{ id: GA_ID, key: CONSENT_KEY }}>
+        var banner = document.getElementById("consent");
+        function load() {
+          if (window.__gaLoaded) return;
+          window.__gaLoaded = true;
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag("consent", "default", {
+            ad_storage: "denied",
+            ad_user_data: "denied",
+            ad_personalization: "denied",
+            analytics_storage: "granted",
+          });
+          window.gtag("js", new Date());
+          window.gtag("config", id);
+          var s = document.createElement("script");
+          s.async = true;
+          s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+          document.head.appendChild(s);
+        }
+        function clearGa() {
+          var host = location.hostname;
+          var domains = ["", host, "." + host.replace(/^www\./, "")];
+          document.cookie.split(";").forEach(function (c) {
+            var name = c.split("=")[0].trim();
+            if (name === "_ga" || name.indexOf("_ga_") === 0) {
+              domains.forEach(function (d) {
+                document.cookie = name + "=; Max-Age=0; path=/" + (d ? "; domain=" + d : "");
+              });
+            }
+          });
+        }
+        var choice = null;
+        try { choice = localStorage.getItem(key); } catch (e) {}
+        if (choice === "granted") load();
+        else if (choice === "denied") clearGa();
+        else banner.hidden = false;
+        banner.addEventListener("click", function (e) {
+          var button = e.target.closest("[data-consent]");
+          if (!button) return;
+          var value = button.getAttribute("data-consent");
+          try { localStorage.setItem(key, value); } catch (err) {}
+          banner.hidden = true;
+          if (value === "granted") load();
+          else {
+            // Stop the tag writing first, or it re-sets _ga before the reload.
+            if (window.__gaLoaded) window.gtag("consent", "update", { analytics_storage: "denied" });
+            clearGa();
+            if (window.__gaLoaded) location.reload();
+          }
+        });
+        document.querySelectorAll("[data-consent-open]").forEach(function (b) {
+          b.hidden = false;
+          b.addEventListener("click", function () {
+            banner.hidden = false;
+            banner.querySelector("button").focus();
+          });
+        });
+      </script>
+    </>
+  )
+}

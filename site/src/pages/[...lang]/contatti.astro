@@ -1,0 +1,54 @@
+---
+import PreviewNote from "@factory/design-system/components/PreviewNote.astro";
+import { review } from "../../lib/review.ts";
+import Container from "@factory/design-system/components/Container.astro";
+import Section from "@factory/design-system/components/Section.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import Button from "@factory/design-system/components/Button.astro";
+import ExternalLink from "@factory/design-system/components/ExternalLink.astro";
+import { breadcrumbsLd } from "@factory/common";
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { site } from "../../site.config.ts";
+import { bilingualPaths, useLocale } from "../../lib/locale.ts";
+import { frontmatter as it } from "../../content/pages/contatti.md";
+import { frontmatter as en } from "../../content/en/pages/contatti.md";
+
+export const getStaticPaths = bilingualPaths;
+
+// Kept at the live site's own URL. A mailto link and the socials: no form, no JS.
+const { locale, t, lp } = useLocale(Astro);
+const page = { ...it, ...(locale === "en" ? en : {}) };
+const jsonLd = [breadcrumbsLd(site, [{ name: t("nav.home"), path: lp("/") }, { name: page.title }])];
+---
+
+<BaseLayout title={page.title} description={page.summary} jsonLd={jsonLd} bilingual>
+  <main id="main">
+    <Section space="lg">
+      <Container width="reading">
+        <Stack gap="lg" align="start">
+          <Heading level={1}>{page.title}</Heading>
+          <p class="text-xl text-ink text-pretty">{page.lead}</p>
+
+          <Stack gap="sm" align="start">
+            <Heading level={2} size="lg">{t("contact.emailTitle")}</Heading>
+            <Button href={`mailto:${page.email}`}>{t("contact.write")}</Button>
+            <PreviewNote note={review.contactEmail} label={review.label}><p class="text-sm text-ink-muted">{page.email}</p></PreviewNote>
+          </Stack>
+
+          <Stack gap="sm" align="start">
+            <Heading level={2} size="lg">{t("footer.social")}</Heading>
+            <ul class="flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
+              {site.links.map((link) => (
+                <li>
+                  <ExternalLink href={link.url} icon>{link.label}</ExternalLink>
+                </li>
+              ))}
+            </ul>
+          </Stack>
+        </Stack>
+      </Container>
+    </Section>
+  </main>
+</BaseLayout>

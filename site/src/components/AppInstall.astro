@@ -1,0 +1,21 @@
+---
+/**
+ * "Put it on the phone": a button where the browser offers installation
+ * (Android, desktop Chrome/Edge), written steps on iPhone/iPad (Safari has no
+ * prompt). Hidden until `src/scripts/pwa.ts` decides; never shown inside the
+ * installed app. Styled by the app page through `class`.
+ */
+interface Props {
+  class?: string;
+  buttonClass?: string;
+}
+const { class: className, buttonClass } = Astro.props;
+---
+
+<div class={className} data-install hidden>
+  <button type="button" class={buttonClass} hidden>Installa sul telefono</button>
+  <p data-install-ios hidden>
+    Per averlo sul telefono, anche senza rete: tocca <strong>Condividi</strong>, poi
+    <strong>Aggiungi alla schermata Home</strong>.
+  </p>
+</div>

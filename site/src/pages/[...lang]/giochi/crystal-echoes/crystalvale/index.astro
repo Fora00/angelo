@@ -1,0 +1,104 @@
+---
+import { Image } from "astro:assets";
+import Container from "@factory/design-system/components/Container.astro";
+import Section from "@factory/design-system/components/Section.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Prose from "@factory/design-system/components/Prose.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import { breadcrumbsLd } from "@factory/common";
+
+import BaseLayout from "../../../../../layouts/BaseLayout.astro";
+import GameTheme from "../../../../../components/GameTheme.astro";
+import { OG_WIDTH, OG_HEIGHT } from "../../../../../lib/og.ts";
+import { site } from "../../../../../site.config.ts";
+import { url } from "../../../../../lib/path.ts";
+import { bilingualPaths, useLocale } from "../../../../../lib/locale.ts";
+import { GAME_ID, crystalEchoes, creatures, creaturePath } from "../../../../../lib/crystalvale.ts";
+import * as itPage from "../../../../../content/pages/crystalvale.md";
+import * as enPage from "../../../../../content/en/pages/crystalvale.md";
+
+export const getStaticPaths = bilingualPaths;
+
+const { locale, t, lp } = useLocale(Astro);
+const { Content, frontmatter: page } = locale === "en" ? enPage : itPage;
+const game = await crystalEchoes(locale);
+const all = await creatures(locale);
+const gamePath = lp(`/giochi/${GAME_ID}/`);
+
+const jsonLd = [
+  breadcrumbsLd(site, [
+    { name: t("nav.home"), path: lp("/") },
+    { name: t("games.title"), path: lp("/giochi/") },
+    { name: game.data.title, path: gamePath },
+    { name: page.title },
+  ]),
+];
+
+// The game's own card: the world has no art of its own yet.
+const og = { src: url(`/og/${GAME_ID}.jpeg`), alt: game.data.coverAlt, width: OG_WIDTH, height: OG_HEIGHT };
+---
+
+<BaseLayout title={page.title} description={page.summary} jsonLd={jsonLd} image={og} gameScope={GAME_ID} bilingual>
+  <GameTheme slot="head" scope={GAME_ID} theme={game.data.theme} />
+
+  <main id="main">
+    <Section space="md" as="article">
+      <Container width="reading">
+        <Stack gap="md">
+          <a href={gamePath} class="inline-block py-1 text-sm text-accent underline underline-offset-4">
+            ← {game.data.title}
+          </a>
+          <Heading level={1}>{page.title}</Heading>
+          <Prose class="text-lg">
+            <Content />
+          </Prose>
+        </Stack>
+      </Container>
+    </Section>
+
+    <Section space="md" tone="muted">
+      <Container>
+        <Stack gap="lg">
+          <Stack gap="sm" class="max-w-reading">
+            <Heading level={2} id="creature">{page.creaturesTitle}</Heading>
+            {page.creaturesIntro.map((p: string) => <p class="text-ink text-pretty">{p}</p>)}
+          </Stack>
+
+          {/* A gallery: each creature's full story is on its own page, so this
+              page carries sixteen thumbnails rather than sixteen illustrations
+              (100 KB budget, DECISIONS 2026-12-01). The thumbnail is decorative
+              here: the name is the link text, the full alt is on the page. */}
+          <ul class="grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+            {all.map((creature) => (
+              <li>
+                <a
+                  href={creaturePath(creature.id, locale)}
+                  class="group block h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface-raised hover:border-accent focus-visible:border-accent"
+                >
+                  <Image
+                    src={creature.data.image}
+                    alt=""
+                    width={320}
+                    height={Math.round((320 * creature.data.image.height) / creature.data.image.width)}
+                    widths={[160, 320, 480]}
+                    sizes="(min-width: 1024px) 15rem, (min-width: 640px) 30vw, 45vw"
+                    format="avif"
+                    class="aspect-[1862/1516] w-full object-cover"
+                  />
+                  <span class="block p-3 sm:p-4">
+                    <span class="block font-display text-lg font-bold text-ink group-hover:text-accent">
+                      {creature.data.title}
+                    </span>
+                    <span class="mt-1 hidden text-sm text-ink-muted text-pretty sm:block">
+                      {creature.data.summary}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Stack>
+      </Container>
+    </Section>
+  </main>
+</BaseLayout>

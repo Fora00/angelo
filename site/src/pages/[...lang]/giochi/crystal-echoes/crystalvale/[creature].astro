@@ -1,0 +1,150 @@
+---
+import PreviewNote from "@factory/design-system/components/PreviewNote.astro";
+import { review } from "../../../../../lib/review.ts";
+import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { render } from "astro:content";
+import Container from "@factory/design-system/components/Container.astro";
+import Section from "@factory/design-system/components/Section.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Prose from "@factory/design-system/components/Prose.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import { breadcrumbsLd } from "@factory/common";
+
+import BaseLayout from "../../../../../layouts/BaseLayout.astro";
+import GameTheme from "../../../../../components/GameTheme.astro";
+import { OG_WIDTH, OG_HEIGHT } from "../../../../../lib/og.ts";
+import { site } from "../../../../../site.config.ts";
+import { url } from "../../../../../lib/path.ts";
+import { LOCALES, langParam, useLocale } from "../../../../../lib/locale.ts";
+import {
+  GAME_ID,
+  crystalEchoes,
+  creatures,
+  creaturePath,
+  worldPath,
+} from "../../../../../lib/crystalvale.ts";
+import { frontmatter as worldIt } from "../../../../../content/pages/crystalvale.md";
+import { frontmatter as worldEn } from "../../../../../content/en/pages/crystalvale.md";
+
+type Creature = CollectionEntry<"creatures">;
+type Item = { id: string; data: Creature["data"] };
+
+interface Props {
+  index: number;
+  locale: "it" | "en";
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const all = await creatures();
+  return LOCALES.flatMap((locale) =>
+    all.map((creature, index) => ({ params: { lang: langParam(locale), creature: creature.id }, props: { index, locale } })),
+  );
+};
+
+const { index } = Astro.props;
+const { locale, t, lp } = useLocale(Astro);
+const world = locale === "en" ? worldEn : worldIt;
+const all = await creatures(locale);
+const creature = all[index];
+const prev: Item | undefined = all[index - 1];
+const next: Item | undefined = all[index + 1];
+const game = await crystalEchoes(locale);
+const { Content } = await render(creature.entry);
+const { image } = creature.data;
+
+const jsonLd = [
+  breadcrumbsLd(site, [
+    { name: t("nav.home"), path: lp("/") },
+    { name: t("games.title"), path: lp("/giochi/") },
+    { name: game.data.title, path: lp(`/giochi/${GAME_ID}/`) },
+    { name: "Crystalvale", path: worldPath(locale) },
+    { name: creature.data.title },
+  ]),
+];
+
+const og = {
+  src: url(`/og/crystalvale/${creature.id}.jpeg`),
+  alt: creature.data.imageAlt,
+  width: OG_WIDTH,
+  height: OG_HEIGHT,
+};
+
+// Text on one side, illustration on the other, alternating from one creature
+// to the next — Angelo's note: "testo da una parte e immagine al lato,
+// facendo alternanza".
+const imageFirst = index % 2 === 1;
+---
+
+<BaseLayout
+  title={`${creature.data.title} · Crystalvale`}
+  description={creature.data.summary}
+  jsonLd={jsonLd}
+  image={og}
+  gameScope={GAME_ID}
+  bilingual
+>
+  <GameTheme slot="head" scope={GAME_ID} theme={game.data.theme} />
+
+  <main id="main">
+    <Section space="md" as="article">
+      <Container>
+        <Stack gap="lg">
+          <a href={worldPath(locale)} class="inline-block py-1 text-sm text-accent underline underline-offset-4">
+            ← {world.creaturesTitle}
+          </a>
+
+          <div class="grid items-start gap-8 md:grid-cols-2 md:gap-12">
+            <div class:list={["md:sticky md:top-8", imageFirst ? "md:order-1" : "md:order-2"]}>
+              <Image
+                src={image}
+                alt={creature.data.imageAlt}
+                width={720}
+                height={Math.round((720 * image.height) / image.width)}
+                widths={[400, 720, 1080]}
+                sizes="(min-width: 768px) 36rem, 92vw"
+                format="avif"
+                loading="eager"
+                class="w-full rounded-[var(--radius-card)]"
+              />
+            </div>
+
+            <Stack gap="md" class:list={[imageFirst ? "md:order-2" : "md:order-1"]}>
+              {(() => {
+                const note = review.creatures[creature.id] ?? (locale === "en" && creature.id === "sterco" ? review.sterco : undefined);
+                return note ? (
+                  <PreviewNote note={note} label={review.label}><Heading level={1}>{creature.data.title}</Heading></PreviewNote>
+                ) : (
+                  <Heading level={1}>{creature.data.title}</Heading>
+                );
+              })()}
+              <Prose>
+                <Content />
+              </Prose>
+            </Stack>
+          </div>
+
+          <nav aria-label={world.otherCreatures} class="border-t border-line pt-6">
+            <ul class="flex list-none flex-wrap justify-between gap-4 p-0">
+              <li>
+                {prev && (
+                  <a href={creaturePath(prev.id, locale)} class="text-accent underline underline-offset-4">
+                    ← {prev.data.title}
+                  </a>
+                )}
+              </li>
+              <li>
+                {next && (
+                  <a href={creaturePath(next.id, locale)} class="text-accent underline underline-offset-4">
+                    {next.data.title} →
+                  </a>
+                )}
+              </li>
+            </ul>
+          </nav>
+        </Stack>
+      </Container>
+    </Section>
+  </main>
+</BaseLayout>

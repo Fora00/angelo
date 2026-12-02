@@ -1,0 +1,44 @@
+---
+import Container from "@factory/design-system/components/Container.astro";
+import Section from "@factory/design-system/components/Section.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import { breadcrumbsLd } from "@factory/common";
+
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import GameCard from "../../../components/GameCard.astro";
+import { site } from "../../../site.config.ts";
+import { bilingualPaths, useLocale } from "../../../lib/locale.ts";
+import { getGames } from "../../../lib/l10n.ts";
+
+export const getStaticPaths = bilingualPaths;
+
+const { locale, t, lp } = useLocale(Astro);
+const games = await getGames(locale);
+
+const jsonLd = [
+  breadcrumbsLd(site, [
+    { name: t("nav.home"), path: lp("/") },
+    { name: t("games.title") },
+  ]),
+];
+---
+
+<BaseLayout title={t("games.title")} description={t("games.lead")} jsonLd={jsonLd} bilingual>
+  <Container as="main" id="main">
+    <Section space="lg">
+      <Stack gap="lg">
+        <Stack gap="sm" align="start">
+          <Heading level={1}>{t("games.title")}</Heading>
+          <p class="max-w-reading text-lg text-ink-muted text-pretty">
+            {t("games.lead")}
+          </p>
+        </Stack>
+
+        <Stack as="ul" gap="md" class="list-none p-0">
+          {games.map((game) => <GameCard game={game} level={2} />)}
+        </Stack>
+      </Stack>
+    </Section>
+  </Container>
+</BaseLayout>

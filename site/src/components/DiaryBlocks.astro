@@ -1,0 +1,101 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import Prose from "@factory/design-system/components/Prose.astro";
+import RichText from "./RichText.astro";
+import { useLocale } from "../lib/locale.ts";
+
+/**
+ * Renders a diary chapter's blocks as prose. Images keep their own shape
+ * (height from the source, never cropped): landscape ones span the column,
+ * portrait ones are narrowed so a single card does not fill the screen.
+ */
+interface Props {
+  blocks: CollectionEntry<"diary">["data"]["blocks"];
+}
+
+const { blocks } = Astro.props;
+const W = 640;
+const h = (src: { width: number; height: number }, w: number) => Math.round((w * src.height) / src.width);
+const { lp } = useLocale(Astro);
+---
+
+<Prose>
+  {
+    blocks.map((b) => {
+      switch (b.type) {
+        case "p":
+          return (
+            <p>
+              <RichText text={b.text} />
+            </p>
+          );
+        case "h":
+          return <h2 class="font-display text-2xl font-bold text-ink">{b.text}</h2>;
+        case "ul":
+          return (
+            <ul>
+              {b.items.map((item) => (
+                <li>
+                  <RichText text={item} />
+                </li>
+              ))}
+            </ul>
+          );
+        case "quote":
+          return (
+            <blockquote>
+              {b.lines.map((line) => (
+                <p>{line}</p>
+              ))}
+            </blockquote>
+          );
+        case "img": {
+          const portrait = b.src.height > b.src.width;
+          const w = portrait ? 360 : W;
+          return (
+            <Image
+              src={b.src}
+              alt={b.alt}
+              width={w}
+              height={h(b.src, w)}
+              widths={portrait ? [240, 360, 720] : [400, 640, 1280].filter((x) => x <= b.src.width)}
+              sizes={portrait ? "(min-width: 640px) 360px, 70vw" : "(min-width: 768px) 40rem, 92vw"}
+              format="avif"
+              class:list={["block h-auto w-full", portrait && "mx-auto max-w-[360px]"]}
+            />
+          );
+        }
+        case "gallery":
+          return (
+            <ul class="!m-0 !mt-6 grid list-none grid-cols-2 gap-3 !p-0 sm:grid-cols-4">
+              {b.images.map((img) => (
+                <li class="!m-0">
+                  <Image
+                    src={img.src}
+                    alt={img.alt}
+                    width={160}
+                    height={h(img.src, 160)}
+                    widths={[160, 320]}
+                    sizes="(min-width: 640px) 10rem, 45vw"
+                    format="avif"
+                    class="block h-auto w-full"
+                  />
+                </li>
+              ))}
+            </ul>
+          );
+        case "links":
+          return (
+            <ul>
+              {b.items.map((l) => (
+                <li>
+                  <a href={lp(l.href)}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          );
+      }
+    })
+  }
+</Prose>

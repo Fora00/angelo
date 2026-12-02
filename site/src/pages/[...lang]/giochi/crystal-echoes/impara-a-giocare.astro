@@ -1,0 +1,149 @@
+---
+import { Image } from "astro:assets";
+import Container from "@factory/design-system/components/Container.astro";
+import Section from "@factory/design-system/components/Section.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Prose from "@factory/design-system/components/Prose.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import { breadcrumbsLd } from "@factory/common";
+
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import GameTheme from "../../../../components/GameTheme.astro";
+import GameResources from "../../../../components/GameResources.astro";
+import { OG_WIDTH, OG_HEIGHT } from "../../../../lib/og.ts";
+import { site } from "../../../../site.config.ts";
+import { url } from "../../../../lib/path.ts";
+import { bilingualPaths, useLocale } from "../../../../lib/locale.ts";
+import { GAME_ID, crystalEchoes } from "../../../../lib/crystalvale.ts";
+import * as itPage from "../../../../content/pages/impara-a-giocare.md";
+import * as enPage from "../../../../content/en/pages/impara-a-giocare.md";
+import guide1 from "../../../../assets/impara/crystal-echoes-guida-1.png";
+import guide2 from "../../../../assets/impara/crystal-echoes-guida-2.png";
+import guide3 from "../../../../assets/impara/crystal-echoes-guida-3.png";
+import guideEn1 from "../../../../assets/impara/crystal-echoes-guide-en-1.png";
+import guideEn2 from "../../../../assets/impara/crystal-echoes-guide-en-2.png";
+import guideEn3 from "../../../../assets/impara/crystal-echoes-guide-en-3.png";
+
+export const getStaticPaths = bilingualPaths;
+
+const { locale, t, lp } = useLocale(Astro);
+const { Content, frontmatter: page } = locale === "en" ? enPage : itPage;
+const game = await crystalEchoes(locale);
+const gamePath = lp(`/giochi/${GAME_ID}/`);
+const HERE = `/giochi/${GAME_ID}/impara-a-giocare/`;
+
+// The guide's three images are one tall illustration cut in three: stacked with
+// no gap. The text in them is transcribed in the steps beside, so the alt text
+// says what the pictures show, not what they say.
+// Angelo made the guide in both languages: the English page shows his English images.
+const guide =
+  locale === "en"
+    ? [
+        { src: guideEn1, alt: "Illustrated guide, part 1: a Crystal Echoes deck and a hand of 7 drawn cards" },
+        { src: guideEn2, alt: "Part 2: the chosen creature cards on the table and the hand of cards to place" },
+        { src: guideEn3, alt: "Part 3: cards changing hands and, at the bottom, the Ironamber celebrating the end of the game" },
+      ]
+    : [
+        { src: guide1, alt: "Guida illustrata, parte 1: un mazzo di carte di Crystal Echoes e la mano di 7 carte pescate" },
+        { src: guide2, alt: "Parte 2: le carte creatura scelte sul tavolo e la mano di carte da posizionare" },
+        { src: guide3, alt: "Parte 3: carte che passano di mano e, in fondo, i Ferrambrati che festeggiano la fine della partita" },
+      ];
+
+// Learn-to-play is reached from the game page; the list below repeats the
+// rulebooks and score tools, minus the link to this very page.
+const resources = game.data.resources.filter((r) => r.href !== HERE);
+
+const jsonLd = [
+  breadcrumbsLd(site, [
+    { name: t("nav.home"), path: lp("/") },
+    { name: t("games.title"), path: lp("/giochi/") },
+    { name: game.data.title, path: gamePath },
+    { name: page.title },
+  ]),
+];
+
+const og = { src: url(`/og/${GAME_ID}.jpeg`), alt: game.data.coverAlt, width: OG_WIDTH, height: OG_HEIGHT };
+---
+
+<BaseLayout
+  title={`${page.title} · ${game.data.title}`}
+  description={page.summary}
+  jsonLd={jsonLd}
+  image={og}
+  gameScope={GAME_ID}
+  bilingual
+>
+  <GameTheme slot="head" scope={GAME_ID} theme={game.data.theme} />
+
+  <main id="main">
+    <Section space="md">
+      <Container width="reading">
+        <Stack gap="md">
+          <a href={gamePath} class="inline-block py-1 text-sm text-accent underline underline-offset-4">
+            ← {game.data.title}
+          </a>
+          <Heading level={1}>{page.title}</Heading>
+          <Prose class="text-lg">
+            <Content />
+          </Prose>
+        </Stack>
+      </Container>
+    </Section>
+
+    <Section space="md" tone="muted">
+      <Container>
+        <div class="grid items-start gap-10 md:grid-cols-[1fr_20rem] lg:gap-16">
+          <Stack gap="md">
+            <Heading level={2}>{page.guideTitle}</Heading>
+            <p class="text-lg text-ink text-pretty">{page.guideLead}</p>
+            <ol class="grid list-none gap-6 p-0">
+              {page.steps.map((step: { title: string; text: string }, i: number) => (
+                <li class="flex gap-4">
+                  <span
+                    aria-hidden="true"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent font-display text-lg font-bold text-accent-contrast"
+                  >
+                    {i + 1}
+                  </span>
+                  <div>
+                    <Heading level={3} size="md">
+                      <span class="sr-only">{i + 1}. </span>{step.title}
+                    </Heading>
+                    <p class="mt-1 text-ink text-pretty">{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p class="text-lg font-semibold text-ink text-pretty">{page.guideEnd}</p>
+          </Stack>
+
+          <div class="mx-auto flex w-full max-w-80 flex-col md:sticky md:top-8">
+            {guide.map((part, i) => (
+              <Image
+                src={part.src}
+                alt={part.alt}
+                width={320}
+                height={Math.round((320 * part.src.height) / part.src.width)}
+                widths={[320, 487]}
+                sizes="20rem"
+                format="avif"
+                loading={i === 0 ? "eager" : "lazy"}
+                class="block w-full"
+              />
+            ))}
+          </div>
+        </div>
+      </Container>
+    </Section>
+
+    {
+      resources.length > 0 && (
+        <Section space="md">
+          <Container>
+            <GameResources title={t("games.resourcesTitle")} items={resources} />
+          </Container>
+        </Section>
+      )
+    }
+  </main>
+</BaseLayout>

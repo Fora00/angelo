@@ -1,0 +1,338 @@
+---
+/**
+ * The look of the Crystal Echoes score app (the Godot one on purpleinkgames.com):
+ * yellow ground with white brush strokes, a cream panel, the game's logo,
+ * torn-paper labels, ink #513d28, Quicksand Bold. Shared by the score pad and
+ * the Community calculator; each page brings its own script.
+ * NextSunday, the app's display face, is a commercial font (Khurasan) with no
+ * web licence on file: Quicksand (OFL) stands in for it.
+ */
+import { Image, getImage } from "astro:assets";
+import { breadcrumbsLd } from "@factory/common";
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { OG_WIDTH, OG_HEIGHT } from "../lib/og.ts";
+import { site } from "../site.config.ts";
+import { i18n } from "../i18n/dictionaries.ts";
+import { url } from "../lib/path.ts";
+import { GAME_ID } from "../lib/crystalvale.ts";
+import { APPS, appHead } from "../lib/apps.ts";
+import AppInstall from "./AppInstall.astro";
+import background from "../assets/contapunti/crystal-echoes/background.webp";
+import logo from "../assets/contapunti/crystal-echoes/logo.webp";
+import paper from "../assets/contapunti/crystal-echoes/paper.webp";
+import font from "../assets/fonts/quicksand-bold.woff2?url";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Which tool this page is: marks the current tab. */
+  current: "pad" | "community";
+  crumb: string;
+}
+
+const { title, description, current, crumb } = Astro.props;
+const t = i18n.useTranslations("it");
+const gamePath = url(`/giochi/${GAME_ID}/`);
+const padPath = url(`/giochi/${GAME_ID}/contapunti/`);
+const communityPath = url(`/giochi/${GAME_ID}/contapunti/comunita/`);
+
+const bg = await getImage({ src: background, width: 960, format: "avif", quality: 50 });
+const label = await getImage({ src: paper, width: 360, format: "avif", quality: 55 });
+
+const css = `
+@font-face{font-family:"Quicksand";font-weight:700;src:url("${font}") format("woff2");font-display:swap}
+.ce-app{--ce-bg:url("${bg.src}");--ce-paper:url("${label.src}")}
+`;
+
+const jsonLd = [
+  breadcrumbsLd(site, [
+    { name: t("nav.home"), path: url("/") },
+    { name: t("games.title"), path: url("/giochi/") },
+    { name: "Crystal Echoes", path: gamePath },
+    { name: crumb },
+  ]),
+];
+const og = { src: url(`/og/${GAME_ID}.jpeg`), alt: "La scatola di Crystal Echoes", width: OG_WIDTH, height: OG_HEIGHT };
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd} image={og} app bodyClass="ce-body" pwa={appHead(APPS["crystal-echoes"])}>
+  <Fragment slot="head">
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bg.src} as="image" type="image/avif" />
+    <style is:inline set:html={css}></style>
+  </Fragment>
+
+  <main id="main" class="ce-app">
+    <div class="ce-frame">
+      <nav class="ce-top" aria-label="Sito">
+        <a href={gamePath} class="ce-back"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Torna a Crystal Echoes</a>
+      </nav>
+      <header class="ce-head">
+        <a href={gamePath} class="ce-logo-link">
+          <Image src={logo} alt="Crystal Echoes" width={150} height={Math.round((150 * logo.height) / logo.width)} widths={[150, 300]} sizes="150px" format="avif" loading="eager" class="ce-logo" />
+        </a>
+        <h1 class="ce-title"><slot name="title" /></h1>
+      </header>
+
+      <nav class="ce-tabs" aria-label="Strumenti">
+        <a href={padPath} class="ce-label" aria-current={current === "pad" ? "page" : undefined}>Segnapunti</a>
+        <a href={communityPath} class="ce-label" aria-current={current === "community" ? "page" : undefined}>Calcola una Comunità</a>
+      </nav>
+
+      <slot />
+
+      <footer class="ce-foot">
+        <AppInstall class="ce-install" buttonClass="ce-label" />
+        <p id="ce-saved">Salvato su questo dispositivo</p>
+        <p>
+          <a href={gamePath}>Crystal Echoes</a>
+          <span aria-hidden="true"> · </span>
+          <a href={url(`/giochi/${GAME_ID}/impara-a-giocare/`)}>Impara a giocare</a>
+          <span aria-hidden="true"> · </span>
+          <a href={url("/")}>Purple Ink Games</a>
+        </p>
+      </footer>
+    </div>
+
+    <dialog id="ce-confirm" class="ce-dialog" aria-labelledby="ce-confirm-title" aria-describedby="ce-confirm-text">
+      <form method="dialog">
+        <h2 id="ce-confirm-title">Confermi?</h2>
+        <p id="ce-confirm-text"></p>
+        <div class="ce-row">
+          <button value="cancel" class="ce-label" autofocus>Annulla</button>
+          <button value="ok" id="ce-confirm-ok" class="ce-label">Conferma</button>
+        </div>
+      </form>
+    </dialog>
+    <p id="ce-live" class="sr-only" aria-live="polite"></p>
+  </main>
+</BaseLayout>
+
+<style is:global>
+  .ce-body {
+    background: #fbd15b;
+  }
+  .ce-app {
+    --ce-ink: #513d28;
+    --ce-cream: #f7edcf;
+    --ce-board: #f4e8c9;
+    --ce-cell: #fff8e6;
+    --ce-line: #d7c89f;
+    --focus: #6b3f12;
+    min-height: 100vh;
+    min-height: 100dvh;
+    color: var(--ce-ink);
+    font-family: "Quicksand", system-ui, sans-serif;
+    font-weight: 700;
+    background: #fbd15b var(--ce-bg) center / cover no-repeat;
+    padding: 0.75rem;
+  }
+  .ce-frame {
+    max-width: 72rem;
+    margin: 0 auto;
+    background: var(--ce-cream);
+    border: 2px solid #f0e3bb;
+    border-radius: 1rem;
+    box-shadow: 0 4px 16px rgba(76, 51, 25, 0.15);
+    padding: 1rem;
+  }
+  /* Always visible way back to the site: the app has no site header. */
+  .ce-top {
+    display: flex;
+    margin-bottom: 0.5rem;
+  }
+  .ce-app .ce-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem 0.4rem 0.6rem;
+    background: var(--ce-cell);
+    border: 2px solid #b89c66;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .ce-app .ce-back:hover {
+    background: #fff;
+  }
+  .ce-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .ce-logo {
+    width: 120px;
+    height: auto;
+  }
+  .ce-title {
+    font-family: inherit;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin: 0;
+    color: var(--ce-ink);
+  }
+  .ce-app h2 {
+    font-family: inherit;
+    font-size: 1.25rem;
+    color: var(--ce-ink);
+    margin: 0 0 0.5rem;
+  }
+  .ce-app :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  /* Torn-paper label: the app's buttons and the tabs. */
+  .ce-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.5rem 1.25rem;
+    font: inherit;
+    font-size: 1.05rem;
+    color: var(--ce-ink);
+    text-decoration: none;
+    background: #eee2c4 var(--ce-paper) center / 100% 100% no-repeat;
+    border: 0;
+    border-radius: 0.3rem;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ce-label:hover {
+    filter: brightness(1.04);
+  }
+  .ce-label:active {
+    transform: translateY(1px);
+  }
+  .ce-label:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .ce-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.75rem 0 1rem;
+  }
+  .ce-tabs [aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+  @media (max-width: 40rem) {
+    .ce-head {
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+    }
+    .ce-logo {
+      width: 84px;
+    }
+    .ce-title {
+      font-size: 1.3rem;
+    }
+    .ce-tabs {
+      flex-wrap: nowrap;
+      margin: 0.5rem 0 0.75rem;
+    }
+    .ce-tabs .ce-label {
+      flex: 1;
+      font-size: 0.95rem;
+      padding: 0.4rem 0.6rem;
+      text-align: center;
+    }
+  }
+  .ce-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .ce-card {
+    background: var(--ce-board);
+    border: 1px solid var(--ce-line);
+    border-radius: 0.75rem;
+    padding: 1rem;
+  }
+  .ce-hint {
+    font-size: 0.95rem;
+    margin: 0 0 0.75rem;
+  }
+  .ce-app input {
+    font: inherit;
+    font-size: 1.1rem;
+    color: var(--ce-ink);
+    background: var(--ce-cell);
+    border: 2px solid #b89c66;
+    border-radius: 0.4rem;
+    padding: 0.55rem 0.7rem;
+    min-height: 3rem;
+    width: 100%;
+  }
+  .ce-app a {
+    color: var(--ce-ink);
+  }
+  .ce-nojs {
+    background: var(--ce-cell);
+    border: 2px solid var(--ce-line);
+    border-radius: 0.75rem;
+    padding: 1rem;
+  }
+  .ce-nojs[hidden],
+  .ce-app [hidden] {
+    display: none !important;
+  }
+  .ce-foot {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+  .ce-install {
+    margin-bottom: 1rem;
+  }
+  .ce-foot a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    display: inline-block;
+    padding: 0.5rem 0.25rem;
+  }
+  .ce-dialog {
+    font-family: "Quicksand", system-ui, sans-serif;
+    font-weight: 700;
+    color: #513d28;
+    background: #f7edcf;
+    border: 2px solid #b89c66;
+    border-radius: 1rem;
+    padding: 1.25rem;
+    max-width: min(26rem, calc(100vw - 2rem));
+  }
+  .ce-dialog::backdrop {
+    background: rgba(60, 40, 10, 0.5);
+  }
+  .ce-dialog p {
+    margin: 0.5rem 0 1rem;
+  }
+  /* Family colours, lightened from the app's buttons so the ink reads (≥ 4.5:1). */
+  .ce-fam {
+    --fam-edge: #c9c35a;
+    --fam-fill: #d8d272;
+  }
+  .ce-fam[data-fam="O"] {
+    --fam-edge: #6474b8;
+    --fam-fill: #a9b4e2;
+  }
+  .ce-fam[data-fam="R"] {
+    --fam-edge: #d9675e;
+    --fam-fill: #eea59e;
+  }
+  .ce-fam[data-fam="V"] {
+    --fam-edge: #7aa64c;
+    --fam-fill: #a8c97f;
+  }
+  .ce-fam[data-fam="M"] {
+    --fam-edge: #e1e1dc;
+    --fam-fill: #f1f1ee;
+  }
+</style>

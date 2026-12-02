@@ -1,0 +1,38 @@
+---
+/**
+ * Preview-only page for Angelo: the old WordPress site and this one, measured
+ * side by side. A production build emits NO page here (getStaticPaths returns
+ * nothing), rather than a hidden or noindexed one — as arianna's `/domande/`.
+ * Italian only. Text: src/preview/confronto.md.
+ */
+import type { GetStaticPaths } from "astro";
+import Container from "@factory/design-system/components/Container.astro";
+import Section from "@factory/design-system/components/Section.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Prose from "@factory/design-system/components/Prose.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import PreviewNote from "@factory/design-system/components/PreviewNote.astro";
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { isPreview } from "../lib/path.ts";
+import { Content, frontmatter } from "../preview/confronto.md";
+
+export const getStaticPaths = (() => (isPreview ? [{ params: { confronto: "confronto" } }] : [])) satisfies GetStaticPaths;
+---
+
+<BaseLayout title={frontmatter.title} description="Il sito attuale di Purple Ink Games e il nuovo, misurati pagina per pagina.">
+  <main id="main">
+    <Section space="md" as="article">
+      <Container width="reading">
+        <Stack gap="md">
+          <PreviewNote block note="Questa pagina esiste solo nell'anteprima: sul sito vero non ci sarà.">
+            <Heading level={1}>{frontmatter.title}</Heading>
+          </PreviewNote>
+          <Prose>
+            <Content />
+          </Prose>
+        </Stack>
+      </Container>
+    </Section>
+  </main>
+</BaseLayout>

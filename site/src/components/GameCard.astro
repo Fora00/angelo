@@ -1,0 +1,71 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import type { Localized } from "../lib/l10n.ts";
+import Card from "@factory/design-system/components/Card.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import Button from "@factory/design-system/components/Button.astro";
+
+import { useLocale } from "../lib/locale.ts";
+
+interface Props {
+  game: Localized<CollectionEntry<"games">>;
+  /** Heading level, so the card fits whatever outline the page already has. */
+  level?: 2 | 3;
+}
+
+const { game, level = 2 } = Astro.props;
+const { t, lp } = useLocale(Astro);
+const href = lp(`/giochi/${game.id}/`);
+
+// Covers are transparent box renders of different shapes (Crystal Echoes
+// landscape, SketchINK portrait): the height follows the source and the box is
+// contained, never cropped, on the muted panel.
+const { cover } = game.data;
+const portrait = cover.height > cover.width;
+const width = 576;
+const height = Math.round((width * cover.height) / cover.width);
+---
+
+<Card as="li" tone="raised" padding="none" class="overflow-hidden">
+  <div class="grid gap-6 sm:grid-cols-[minmax(0,18rem)_1fr] sm:items-center">
+    <a href={href} class="block bg-surface-muted">
+      <Image
+        src={game.data.cover}
+        alt={game.data.coverAlt}
+        width={width}
+        height={height}
+        widths={[288, 576]}
+        format="avif"
+        sizes="(min-width: 640px) 18rem, 100vw"
+        class:list={[
+          "w-full",
+          "mx-auto object-contain p-6",
+          portrait && "max-h-80",
+        ]}
+      />
+    </a>
+
+    <Stack gap="sm" align="start" class="p-6 sm:pl-0">
+      <Heading level={level} size="lg">{game.data.title}</Heading>
+
+      {
+        game.data.status === "in-sviluppo" && (
+          <p class="text-sm font-semibold text-accent">
+            {t("games.status.in-sviluppo")}
+          </p>
+        )
+      }
+
+      <p class="text-ink-muted text-pretty">{game.data.summary}</p>
+      <p class="text-sm text-ink-muted">
+        {t("games.players", { min: game.data.players.min, max: game.data.players.max })}
+      </p>
+
+      <Button href={href} variant="secondary">
+        {t("games.discover", { title: game.data.title })}
+      </Button>
+    </Stack>
+  </div>
+</Card>

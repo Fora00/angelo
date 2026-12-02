@@ -1,0 +1,84 @@
+---
+import PreviewNote from "@factory/design-system/components/PreviewNote.astro";
+import { review } from "../../lib/review.ts";
+import { Image } from "astro:assets";
+import Container from "@factory/design-system/components/Container.astro";
+import Section from "@factory/design-system/components/Section.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import Button from "@factory/design-system/components/Button.astro";
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import GameCard from "../../components/GameCard.astro";
+import Newsletter from "../../components/Newsletter.astro";
+import logo from "../../assets/purple-ink-games-logo.png";
+import { site } from "../../site.config.ts";
+import { bilingualPaths, useLocale } from "../../lib/locale.ts";
+import { getGames } from "../../lib/l10n.ts";
+
+export const getStaticPaths = bilingualPaths;
+
+/**
+ * Studio home. The games come from the collection, so publishing a second game
+ * is a Markdown file and nothing else.
+ *
+ * The studio copy is Angelo's, verbatim from the live site's home
+ * (sito-attuale/pagine/home.html, 2026-12-01). The newsletter block is still
+ * a placeholder until his provider is known.
+ */
+const { locale, t, lp } = useLocale(Astro);
+const games = await getGames(locale);
+---
+
+<BaseLayout title={site.name} description={t("home.description")} bareTitle bilingual>
+  <main id="main">
+    <Section space="md">
+      <Container>
+        <div class="grid items-center gap-10 md:grid-cols-[1fr_minmax(0,22rem)]">
+          <Stack gap="md" align="start">
+            <p class="font-display text-sm font-semibold tracking-[0.2em] text-accent uppercase">
+              {t("home.eyebrow")}
+            </p>
+            <PreviewNote note={locale === "en" ? review.english : review.font} label={review.label}>
+              <Heading level={1}>{site.name}</Heading>
+            </PreviewNote>
+            <p class="max-w-reading text-lg text-ink-muted text-pretty">
+              {t("home.lead")}
+            </p>
+            <p class="max-w-reading text-ink-muted text-pretty">{t("home.body")}</p>
+            <p class="font-display text-lg text-ink">{t("home.motto")}</p>
+            <Button href={lp("/giochi/")}>{t("home.gamesCta")}</Button>
+          </Stack>
+
+          {/* The full logo (octopus + wordmark) from the live site: dark purple
+              on transparent, so it keeps a white plate in both themes — on the
+              dark surface the purple would not read. */}
+          <Image
+            src={logo}
+            alt={`${site.name} — logo`}
+            width={352}
+            height={Math.round((352 * logo.height) / logo.width)}
+            widths={[352, 704]}
+            format="avif"
+            sizes="(min-width: 768px) 22rem, 80vw"
+            loading="eager"
+            class="mx-auto w-full max-w-[22rem] rounded-card bg-white p-8 shadow-lift ring-1 ring-line"
+          />
+        </div>
+      </Container>
+    </Section>
+
+    <Section space="md" tone="muted">
+      <Container>
+        <Stack gap="lg">
+          <Heading level={2}>{t("home.gamesTitle")}</Heading>
+          <Stack as="ul" gap="md" class="list-none p-0">
+            {games.map((game) => <GameCard game={game} level={3} />)}
+          </Stack>
+        </Stack>
+      </Container>
+    </Section>
+
+    <Newsletter />
+  </main>
+</BaseLayout>

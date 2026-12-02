@@ -1,0 +1,32 @@
+---
+import ExternalLink from "@factory/design-system/components/ExternalLink.astro";
+import { useLocale } from "../lib/locale.ts";
+
+/**
+ * A line of text with `[label](href)` links — the only markup the diary's text
+ * needs. Paths starting with `/` are this site's and go through `url()`, so they
+ * survive the preview's base path; anything else is off-site.
+ */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const parts = text.split(/(\[[^\]]+\]\([^)]+\))/g).map((part) => {
+  const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+  return m ? { label: m[1], href: m[2] } : part;
+});
+const { lp } = useLocale(Astro);
+---
+
+{
+  parts.map((part) =>
+    typeof part === "string" ? (
+      part
+    ) : part.href.startsWith("/") ? (
+      <a href={lp(part.href)}>{part.label}</a>
+    ) : (
+      <ExternalLink href={part.href}>{part.label}</ExternalLink>
+    ),
+  )
+}

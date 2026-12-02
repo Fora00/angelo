@@ -1,0 +1,418 @@
+---
+import PreviewNote from "@factory/design-system/components/PreviewNote.astro";
+import { review } from "../../../../lib/review.ts";
+/**
+ * SketchINK contapunti: the Godot web app rebuilt as one page (DECISIONS
+ * 2026-12-02). Same look (Angelo's inked background, logo, brush buttons, the
+ * game's own font), same behaviour (2–6 players, −1/+1/+N, undo, goal 30,
+ * result at the end of the turn, reset, saved on the device).
+ * A JS exception: the script is `src/scripts/sketchink-contapunti.ts`. Without
+ * JavaScript the page says how to keep score on paper and links back.
+ */
+import { Image, getImage } from "astro:assets";
+import { breadcrumbsLd } from "@factory/common";
+
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { OG_WIDTH, OG_HEIGHT } from "../../../../lib/og.ts";
+import { site } from "../../../../site.config.ts";
+import { i18n } from "../../../../i18n/dictionaries.ts";
+import { url } from "../../../../lib/path.ts";
+import { GOAL } from "../../../../lib/sketchink/scorer.ts";
+import { APPS, appHead } from "../../../../lib/apps.ts";
+import AppInstall from "../../../../components/AppInstall.astro";
+import background from "../../../../assets/contapunti/sketchink/background.webp";
+import logo from "../../../../assets/contapunti/sketchink/logo.webp";
+import buttonDark from "../../../../assets/contapunti/sketchink/button-dark.webp";
+import buttonLight from "../../../../assets/contapunti/sketchink/button-light.webp";
+import publisher from "../../../../assets/contapunti/sketchink/publisher.webp";
+import font from "../../../../assets/fonts/sketchink.woff2?url";
+
+const t = i18n.useTranslations("it");
+const gamePath = url("/giochi/sketchink/");
+const title = "Contapunti SketchINK";
+
+// The background is decoration, sized for a phone held upright (it is cropped
+// to cover). Preloaded, so it is also what `pnpm budget` counts.
+const bg = await getImage({ src: background, width: 960, format: "avif", quality: 50 });
+const dark = await getImage({ src: buttonDark, width: 320, format: "avif", quality: 60 });
+const light = await getImage({ src: buttonLight, width: 320, format: "avif", quality: 60 });
+
+const css = `
+@font-face{font-family:"SketchINK";src:url("${font}") format("woff2");font-display:swap}
+.sk-app{--sk-bg:url("${bg.src}");--sk-dark:url("${dark.src}");--sk-light:url("${light.src}")}
+`;
+
+const jsonLd = [
+  breadcrumbsLd(site, [
+    { name: t("nav.home"), path: url("/") },
+    { name: t("games.title"), path: url("/giochi/") },
+    { name: "SketchINK", path: gamePath },
+    { name: "Contapunti" },
+  ]),
+];
+const og = { src: url("/og/sketchink.jpeg"), alt: "La scatola di SketchINK", width: OG_WIDTH, height: OG_HEIGHT };
+---
+
+<BaseLayout
+  title={title}
+  description={`Il contapunti di SketchINK nel browser: da 2 a 6 giocatori, vince chi raccoglie ${GOAL} punti Inchiostro. La partita resta salvata sul telefono.`}
+  jsonLd={jsonLd}
+  image={og}
+  app
+  bodyClass="sk-body"
+  pwa={appHead(APPS.sketchink)}
+>
+  <Fragment slot="head">
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bg.src} as="image" type="image/avif" fetchpriority="high" />
+    <style is:inline set:html={css}></style>
+  </Fragment>
+
+  <main id="main" class="sk-app">
+    <nav class="sk-top" aria-label="Sito">
+      <a href={gamePath} class="sk-back"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Torna a SketchINK</a>
+    </nav>
+    <header class="sk-head">
+      <h1>
+        <Image src={logo} alt="SketchINK" width={200} height={Math.round((200 * logo.height) / logo.width)} widths={[200, 400]} sizes="200px" format="avif" loading="eager" class="sk-logo" />
+        <PreviewNote note={review.scorer} label={review.label}><span class="sk-kicker">Contapunti</span></PreviewNote>
+      </h1>
+    </header>
+
+    <div class="sk-nojs" data-nojs>
+      <p>Il contapunti funziona con JavaScript attivo.</p>
+      <p>Senza, basta un foglio: vince chi raccoglie per primo {GOAL} punti Inchiostro; a parità di punteggio è un pareggio.</p>
+    </div>
+
+    <section id="sk-setup" class="sk-view" hidden aria-labelledby="sk-setup-title">
+      <h2 id="sk-setup-title">Chi gioca?</h2>
+      <div class="sk-count">
+        <button type="button" class="sk-btn sk-btn--dark" data-count="-1" aria-label="Un giocatore in meno">-</button>
+        <p id="sk-count-label" aria-live="polite">2 giocatori</p>
+        <button type="button" class="sk-btn sk-btn--light" data-count="1" aria-label="Un giocatore in più">+</button>
+      </div>
+      <ol id="sk-names" class="sk-names"></ol>
+      <button type="button" id="sk-start" class="sk-btn sk-btn--light sk-btn--wide">Inizia partita</button>
+      <button type="button" id="sk-start-new" class="sk-btn sk-btn--dark sk-btn--wide" hidden>Inizia nuova partita da 0</button>
+    </section>
+
+    <section id="sk-game" class="sk-view" hidden aria-labelledby="sk-game-title">
+      <h2 id="sk-game-title">Obiettivo: {GOAL} punti Inchiostro</h2>
+      <p id="sk-goal" class="sk-banner" hidden></p>
+      <ol id="sk-players" class="sk-players"></ol>
+      <div class="sk-tools">
+        <button type="button" id="sk-undo" class="sk-btn sk-btn--dark">Annulla ultimo</button>
+        <button type="button" id="sk-result-btn" class="sk-btn sk-btn--light">Risultato a fine turno</button>
+        <button type="button" id="sk-reset" class="sk-btn sk-btn--dark">Azzera</button>
+        <button type="button" id="sk-edit" class="sk-btn sk-btn--dark">Giocatori</button>
+      </div>
+    </section>
+
+    <section id="sk-result" class="sk-view" hidden aria-labelledby="sk-result-title">
+      <h2 id="sk-result-title" tabindex="-1">Risultato</h2>
+      <p id="sk-winner" class="sk-banner"></p>
+      <ol id="sk-ranking" class="sk-ranking"></ol>
+      <div class="sk-tools">
+        <button type="button" id="sk-back" class="sk-btn sk-btn--dark">Torna alla partita</button>
+        <button type="button" id="sk-new" class="sk-btn sk-btn--light">Inizia nuova partita da 0</button>
+      </div>
+    </section>
+
+    <p id="sk-live" class="sr-only" aria-live="polite"></p>
+
+    <dialog id="sk-confirm" class="sk-dialog" aria-labelledby="sk-confirm-title" aria-describedby="sk-confirm-text">
+      <form method="dialog">
+        <h2 id="sk-confirm-title">Confermi?</h2>
+        <p id="sk-confirm-text"></p>
+        <div class="sk-tools">
+          <button value="cancel" class="sk-btn sk-btn--dark" autofocus>Annulla</button>
+          <button value="ok" id="sk-confirm-ok" class="sk-btn sk-btn--light">Conferma</button>
+        </div>
+      </form>
+    </dialog>
+
+    <footer class="sk-foot">
+      <AppInstall class="sk-install" buttonClass="sk-btn sk-btn--light sk-btn--wide" />
+      <p id="sk-saved">Partita salvata su questo dispositivo</p>
+      <p class="sk-links">
+        <Image src={publisher} alt="" width={28} height={Math.round((28 * publisher.height) / publisher.width)} widths={[28, 56]} sizes="28px" format="avif" />
+        <a href={gamePath}>SketchINK</a>
+        <span aria-hidden="true">·</span>
+        <a href={url("/")}>Purple Ink Games</a>
+      </p>
+    </footer>
+  </main>
+</BaseLayout>
+
+<script>
+  import "../../../../scripts/sketchink-contapunti.ts";
+</script>
+
+<style is:global>
+  .sk-body {
+    background: #0d0d0d;
+  }
+  .sk-app {
+    --sk-ink: #f2f2f2;
+    min-height: 100vh;
+    min-height: 100dvh;
+    color: var(--sk-ink);
+    font-family: "SketchINK", system-ui, sans-serif;
+    background: #0d0d0d var(--sk-bg) center top / cover no-repeat;
+    padding: 1rem 1rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    letter-spacing: 0.02em;
+    --focus: #ffd84d;
+  }
+  .sk-app > * {
+    width: 100%;
+    max-width: 30rem;
+  }
+  /* Always visible way back to the site: the app has no site header. */
+  .sk-top {
+    display: flex;
+  }
+  .sk-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem 0.4rem 0.6rem;
+    color: var(--sk-ink);
+    background: #0d0d0d;
+    border: 2px solid var(--sk-ink);
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .sk-back:hover {
+    background: #222;
+  }
+  .sk-left {
+    font-size: 0.85rem;
+    opacity: 0.85;
+  }
+  .sk-head h1 {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .sk-logo {
+    width: 160px;
+    height: auto;
+  }
+  .sk-kicker {
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .sk-app h2 {
+    font-family: inherit;
+    font-size: 1.4rem;
+    text-align: center;
+    margin: 1rem 0 0.75rem;
+  }
+  .sk-view {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .sk-view[hidden],
+  .sk-btn[hidden],
+  .sk-banner[hidden] {
+    display: none;
+  }
+  .sk-nojs,
+  .sk-banner {
+    background: #0d0d0d;
+    border: 2px solid var(--sk-ink);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    font-size: 1.05rem;
+    margin: 0.75rem 0 0;
+  }
+  .sk-nojs p + p {
+    margin-top: 0.5rem;
+  }
+  .sk-btn {
+    font: inherit;
+    font-size: 1.1rem;
+    min-height: 3rem;
+    min-width: 3rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    background-position: center;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    touch-action: manipulation;
+  }
+  .sk-btn--dark {
+    color: #fff;
+    background-color: #000;
+    background-image: var(--sk-dark);
+    box-shadow: inset 0 0 0 1px #555;
+  }
+  .sk-btn--light {
+    color: #000;
+    background-color: #f0f0f0;
+    background-image: var(--sk-light);
+  }
+  .sk-btn:active {
+    transform: translateY(1px) scale(0.98);
+  }
+  .sk-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .sk-app :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .sk-btn--wide {
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+  .sk-count {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: center;
+    font-size: 1.15rem;
+  }
+  .sk-names,
+  .sk-players,
+  .sk-ranking {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .sk-names li {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .sk-num {
+    font-size: 1rem;
+    text-align: right;
+  }
+  .sk-names input {
+    font: inherit;
+    font-size: 1.1rem;
+    color: #111;
+    background: #fff;
+    border: 0;
+    border-radius: 0.2rem;
+    padding: 0.7rem 0.75rem;
+    width: 100%;
+  }
+  .sk-player {
+    background: rgba(0, 0, 0, 0.82);
+    border: 2px solid #3a3a3a;
+    border-radius: 0.9rem;
+    padding: 0.6rem 0.75rem 0.75rem;
+  }
+  .sk-player.is-goal {
+    border-color: var(--sk-ink);
+  }
+  .sk-player-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .sk-player-name {
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+  }
+  .sk-score {
+    font-size: 2.2rem;
+    line-height: 1;
+  }
+  .sk-score small {
+    font-size: 0.85rem;
+  }
+  .sk-pad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.4rem;
+  }
+  .sk-pad .sk-btn {
+    padding: 0.4rem 0;
+    font-size: 1.2rem;
+  }
+  .sk-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+  }
+  .sk-ranking li {
+    display: flex;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.85);
+    border-radius: 0.6rem;
+    padding: 0.6rem 0.9rem;
+    font-size: 1.15rem;
+  }
+  .sk-dialog {
+    font-family: "SketchINK", system-ui, sans-serif;
+    color: var(--sk-ink);
+    background: #111;
+    border: 2px solid var(--sk-ink);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    max-width: min(26rem, calc(100vw - 2rem));
+  }
+  .sk-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+  }
+  .sk-dialog h2 {
+    margin-top: 0;
+  }
+  .sk-dialog p {
+    text-align: center;
+  }
+  .sk-foot {
+    margin-top: auto;
+    padding-top: 2rem;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+  .sk-foot p,
+  .sk-foot a {
+    background: #0d0d0d;
+  }
+  .sk-install {
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+  }
+  .sk-install[hidden],
+  .sk-install [hidden] {
+    display: none;
+  }
+  .sk-links {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+  .sk-links a {
+    color: var(--sk-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 0.5rem 0.25rem;
+  }
+</style>

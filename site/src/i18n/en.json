@@ -1,0 +1,77 @@
+{
+  "nav": {
+    "skip": "Skip to content",
+    "home": "Home",
+    "games": "Games",
+    "contact": "Contact",
+    "switch": "Leggi questa pagina in italiano",
+    "switchShort": "IT"
+  },
+  "home": {
+    "eyebrow": "Independent publisher",
+    "lead": "Purple Ink Games is an independent board game publisher. We focus on creativity, attention to detail, and, above all, a passion for board games.",
+    "gamesTitle": "Our Games",
+    "gamesCta": "Check out our games",
+    "body": "Every project is created with the goal of offering unique, engaging experiences that leave a lasting impression after every game.",
+    "motto": "Inspired by passion. Made with ink.",
+    "description": "Purple Ink Games is an independent board game publisher. We focus on creativity, attention to detail, and a passion for board games."
+  },
+  "games": {
+    "title": "Games",
+    "lead": "Check out our board games. Purple Ink Games aims to create interesting and unforgettable games. Every game is designed to offer clear rules, innovative mechanics, and a distinctive identity.",
+    "players": "{min}-{max} players",
+    "designers": "Designers",
+    "status": {
+      "in-sviluppo": "In development"
+    },
+    "discover": "Discover {title}",
+    "factionsTitle": "The Families of Crystalvale",
+    "faqTitle": "Frequently asked questions",
+    "resourcesTitle": "Rules and tools",
+    "links": "Where to find it",
+    "crestAlt": "{crest}, crest of the {family} family",
+    "details": {
+      "title": "Details",
+      "players": "Players",
+      "time": "Playing time",
+      "age": "Age",
+      "languages": "Languages",
+      "components": "Components"
+    }
+  },
+  "newsletter": {
+    "title": "Stay up to date",
+    "lead": "News about our games, behind the scenes and convention dates. Nothing else.",
+    "label": "Your email address",
+    "placeholder": "Your email",
+    "submit": "Subscribe",
+    "note": "Free · No spam · Unsubscribe any time"
+  },
+  "footer": {
+    "social": "Follow us",
+    "legal": "Legal",
+    "privacy": "Privacy Policy (in Italian)",
+    "terms": "Terms and conditions (in Italian)"
+  },
+  "contact": {
+    "emailTitle": "Write to us",
+    "write": "Send us an email"
+  },
+  "diary": {
+    "by": "by",
+    "chapter": "Chapter",
+    "of": "of",
+    "nav": "Other chapters",
+    "backToIndex": "All chapters"
+  },
+  "consent": {
+    "label": "Cookie consent",
+    "text": "We use Google Analytics to know how many people visit the site and which pages they read. We turn it on only if you accept.",
+    "accept": "Accept",
+    "deny": "Decline",
+    "preferences": "Cookie preferences"
+  },
+  "legal": {
+    "updated": "Last updated:"
+  }
+}

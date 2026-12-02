@@ -1,0 +1,41 @@
+---
+import ExternalLink from "@factory/design-system/components/ExternalLink.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import { useLocale } from "../lib/locale.ts";
+
+/**
+ * A game's rules and tools as a list of links. Off-site ones (Drive PDFs, the
+ * score apps) open in a new tab with the factory's spoken note and say where
+ * they go; links on this site go through `url()` for the preview's base path.
+ */
+interface Props {
+  title: string;
+  items: readonly { label: string; href: string; note?: string }[];
+}
+
+const { title, items } = Astro.props;
+const { lp } = useLocale(Astro);
+---
+
+<Stack gap="sm">
+  <Heading level={2} size="lg">{title}</Heading>
+  <ul class="grid list-none gap-3 p-0 sm:grid-cols-2">
+    {
+      items.map((item) => (
+        <li class="rounded-[var(--radius-card)] border border-line bg-surface-raised p-4">
+          {item.href.startsWith("/") ? (
+            <a href={lp(item.href)} class="font-semibold text-accent underline underline-offset-2 hover:text-accent-hover">
+              {item.label}
+            </a>
+          ) : (
+            <ExternalLink href={item.href} icon class="font-semibold">
+              {item.label}
+            </ExternalLink>
+          )}
+          {item.note && <p class="mt-1 text-sm text-ink-muted text-pretty">{item.note}</p>}
+        </li>
+      ))
+    }
+  </ul>
+</Stack>

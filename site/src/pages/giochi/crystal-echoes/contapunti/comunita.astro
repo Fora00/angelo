@@ -1,0 +1,340 @@
+---
+import PreviewNote from "@factory/design-system/components/PreviewNote.astro";
+import { review } from "../../../../lib/review.ts";
+/**
+ * Crystal Echoes: the points of one Community, card by card — the Godot app's
+ * "Calcola" screen (4×4 board on the left, families and cards on the right).
+ * A JS exception (DECISIONS 2026-12-02): src/scripts/ce-comunita.ts, scoring in
+ * lib/crystal-echoes/score.ts (tested in test/crystal-echoes.test.ts).
+ *
+ * Card images are NOT in the HTML: the script loads a family's six or seven
+ * pictures when that family is opened (~3 KB each at 128 px), so the first
+ * visit stays light. Their URLs are built here and handed over as JSON.
+ */
+import CrystalEchoesApp from "../../../../components/CrystalEchoesApp.astro";
+import { cardImages } from "../../../../lib/crystal-echoes/card-images.ts";
+import { url } from "../../../../lib/path.ts";
+
+const images = Object.fromEntries(Object.entries(await cardImages()).map(([id, { src, srcset }]) => [id, { src, srcset }]));
+const padPath = url("/giochi/crystal-echoes/contapunti/");
+const cells = Array.from({ length: 16 }, (_, i) => i);
+---
+
+<CrystalEchoesApp
+  title="Calcola una Comunità · Crystal Echoes"
+  description="Calcola i punti di una Comunità di Crystal Echoes: metti le carte nella griglia 4×4 e il calcolatore applica le abilità, scegliendo sempre l'opzione che dà più punti."
+  current="community"
+  crumb="Calcola una Comunità"
+>
+  <Fragment slot="title"><PreviewNote note={review.calculator} label={review.label}>Calcola una Comunità</PreviewNote></Fragment>
+
+  <div class="ce-nojs" data-nojs>
+    <p>
+      Il calcolatore funziona con JavaScript attivo. Senza, somma a mano l'Echo di ogni carta e i punti Armonia delle
+      abilità: quando un'abilità chiede di scegliere, scegli sempre l'opzione che dà più punti.
+    </p>
+  </div>
+
+  <script is:inline type="application/json" id="ce-card-images" set:html={JSON.stringify(images)} />
+
+  <div id="ce-calc" class="calc" hidden>
+    <section class="calc-board" aria-labelledby="calc-board-title">
+      <h2 id="calc-board-title" class="sr-only">La Comunità</h2>
+      <div class="calc-bar">
+        <p class="calc-score" id="calc-score" role="status">Punteggio: 0</p>
+        <button type="button" id="calc-reset" class="ce-label">Svuota</button>
+      </div>
+      <p id="calc-help" class="calc-help">Tocca una casella per metterci (o cambiare) una carta.</p>
+      <div class="calc-grid" role="group" aria-labelledby="calc-board-title">
+        {
+          cells.map((i) => (
+            <button type="button" class="calc-cell" data-cell={i} data-card="">
+              <span class="calc-cell-name" />
+            </button>
+          ))
+        }
+      </div>
+    </section>
+
+    <dialog id="calc-sheet" class="ce-dialog calc-sheet" aria-labelledby="calc-picker-title">
+      <div class="calc-sheet-head">
+        <h2 id="calc-picker-title">Scegli la carta</h2>
+        <button type="button" id="calc-close" class="calc-x" aria-label="Chiudi">×</button>
+      </div>
+      <div id="calc-families" class="calc-families" role="group" aria-label="Famiglie">
+        <button type="button" class="calc-fam ce-fam" data-fam="F" data-group="F" aria-pressed="true">Ferrambrati</button>
+        <button type="button" class="calc-fam ce-fam" data-fam="O" data-group="O" aria-pressed="false">Ombrosquame</button>
+        <button type="button" class="calc-fam ce-fam" data-fam="R" data-group="R" aria-pressed="false">Rubisciame</button>
+        <button type="button" class="calc-fam ce-fam" data-fam="V" data-group="V" aria-pressed="false">Verdischegge</button>
+        <button type="button" class="calc-fam ce-fam" data-fam="M" data-group="M" aria-pressed="false">Multifamiglia</button>
+      </div>
+      <ul id="calc-cards" class="calc-cards"></ul>
+      <button type="button" id="calc-remove" class="ce-label calc-remove">Togli la carta</button>
+    </dialog>
+
+    <section class="ce-card calc-detail" aria-labelledby="calc-detail-title">
+      <h2 id="calc-detail-title">Dettaglio</h2>
+      <p id="calc-total" class="calc-total"></p>
+      <p id="calc-finfer" class="ce-hint" hidden></p>
+      <div class="calc-table-wrap">
+        <table class="calc-table">
+          <thead>
+            <tr><th scope="col">Carta</th><th scope="col">Echo</th><th scope="col">Armonia</th><th scope="col">Come</th></tr>
+          </thead>
+          <tbody id="calc-rows"></tbody>
+        </table>
+      </div>
+      <p class="ce-hint calc-note">
+        Le scelte delle abilità («scegli una famiglia, una riga, un Echo…») sono fatte per te, sempre per il massimo dei
+        punti (regolamento p. 5). Stecco va messo dove finisce dopo lo spostamento; fuori dalla griglia non è previsto.
+      </p>
+    </section>
+
+    <section id="calc-use" class="ce-card calc-use" aria-labelledby="calc-use-title" hidden>
+      <h2 id="calc-use-title">Usa nel segnapunti</h2>
+      <label for="calc-community">Comunità</label>
+      <select id="calc-community"></select>
+      <div class="ce-row">
+        <button type="button" id="calc-write" class="ce-label">Scrivi il punteggio</button>
+        <a href={padPath} id="calc-to-pad" class="ce-label">Vai al segnapunti</a>
+      </div>
+      <p id="calc-written" class="ce-hint" role="status"></p>
+    </section>
+  </div>
+</CrystalEchoesApp>
+
+<script>
+  import "../../../../scripts/ce-comunita.ts";
+</script>
+
+<style is:global>
+  .calc {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 52rem) {
+    .calc {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .calc-use {
+      grid-column: 1 / -1;
+    }
+  }
+  .calc-board {
+    background: var(--ce-board);
+    border: 1px solid var(--ce-line);
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+  }
+  /* The score stays in sight while the grid scrolls. */
+  .calc-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: -0.75rem -0.75rem 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--ce-board);
+    border-bottom: 1px solid var(--ce-line);
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
+  .calc-score {
+    font-size: 1.4rem;
+    margin: 0;
+  }
+  .calc-help {
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+    max-width: 26rem;
+    margin: 0 auto;
+  }
+  .calc-cell {
+    position: relative;
+    aspect-ratio: 201 / 280;
+    padding: 0;
+    background: var(--ce-cell);
+    border: 1px solid #c8b78a;
+    border-radius: 0.35rem;
+    cursor: pointer;
+    overflow: hidden;
+    font: inherit;
+    color: var(--ce-ink);
+    touch-action: manipulation;
+  }
+  .calc-cell[data-card=""]::after {
+    content: "+";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.6rem;
+    color: #b89c66;
+  }
+  .calc-cell.is-next {
+    border: 3px dashed #9b7a43;
+  }
+  .calc-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .calc-cell-name {
+    position: absolute;
+    inset: auto 0 0 0;
+    font-size: 0.7rem;
+    line-height: 1.1;
+    padding: 0.15rem;
+    background: rgba(255, 248, 230, 0.95);
+  }
+  .calc-cell-name:empty {
+    display: none;
+  }
+  /* The card picker: a sheet over the board (bottom of the screen on a phone). */
+  .calc-sheet {
+    width: min(32rem, calc(100vw - 1rem));
+    max-width: none;
+    max-height: calc(100dvh - 1rem);
+    padding: 1rem;
+  }
+  @media (max-width: 40rem) {
+    .calc-sheet {
+      margin: auto auto 0.5rem;
+    }
+  }
+  .calc-sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .calc-sheet h2 {
+    font-family: inherit;
+    font-size: 1.1rem;
+    margin: 0;
+  }
+  .calc-x {
+    font: inherit;
+    font-size: 1.6rem;
+    line-height: 1;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    color: inherit;
+    background: transparent;
+    border: 2px solid #b89c66;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .calc-families {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+  .calc-fam {
+    font: inherit;
+    font-size: 0.95rem;
+    color: #513d28;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.7rem;
+    background: var(--fam-fill);
+    border: 2px solid var(--fam-edge);
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .calc-fam[aria-pressed="true"] {
+    box-shadow: 0 0 0 3px #513d28;
+  }
+  .calc-cards {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+  .calc-card {
+    width: 100%;
+    padding: 0.2rem;
+    background: #fff8e6;
+    border: 2px solid #e2d3ad;
+    border-radius: 0.45rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.8rem;
+    color: #513d28;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    align-items: stretch;
+  }
+  .calc-card[aria-current="true"] {
+    border-color: #9b7a43;
+    box-shadow: 0 0 0 2px #9b7a43;
+  }
+  .calc-card img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 201 / 280;
+    border-radius: 0.3rem;
+    background: #f4e8c9;
+  }
+  .calc-card:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .calc-remove {
+    width: 100%;
+  }
+  .calc-total {
+    font-size: 1.2rem;
+    margin: 0 0 0.5rem;
+  }
+  .calc-table-wrap {
+    overflow-x: auto;
+  }
+  .calc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  .calc-table th,
+  .calc-table td {
+    text-align: left;
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid var(--ce-line);
+    vertical-align: top;
+  }
+  .calc-table td:nth-child(2),
+  .calc-table td:nth-child(3) {
+    text-align: right;
+  }
+  .calc-table td:last-child {
+    font-size: 0.85rem;
+  }
+  .calc-note {
+    margin-top: 0.75rem;
+  }
+  .calc-use select {
+    font: inherit;
+    color: var(--ce-ink);
+    background: var(--ce-cell);
+    border: 2px solid #b89c66;
+    border-radius: 0.4rem;
+    min-height: 3rem;
+    padding: 0.4rem 0.6rem;
+    width: 100%;
+    margin: 0.25rem 0 0.75rem;
+  }
+</style>

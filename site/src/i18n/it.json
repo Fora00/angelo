@@ -1,0 +1,77 @@
+{
+  "nav": {
+    "skip": "Vai al contenuto",
+    "home": "Home",
+    "games": "Giochi",
+    "contact": "Contatti",
+    "switch": "Read this page in English",
+    "switchShort": "EN"
+  },
+  "home": {
+    "eyebrow": "Casa editrice indipendente",
+    "lead": "Purple Ink Games è una casa editrice indipendente di giochi da tavolo. Mettiamo al centro la creatività, la cura dei dettagli e, soprattutto, la passione per i giochi da tavolo.",
+    "gamesTitle": "I nostri giochi",
+    "gamesCta": "Scopri i nostri giochi",
+    "body": "Ogni progetto nasce con l'obiettivo di offrire esperienze originali, coinvolgenti e capaci di lasciare qualcosa dopo ogni partita.",
+    "motto": "Inspired by passion. Made with ink.",
+    "description": "Purple Ink Games è una casa editrice indipendente di giochi da tavolo. Mettiamo al centro la creatività, la cura dei dettagli e la passione per i giochi da tavolo."
+  },
+  "games": {
+    "title": "Giochi",
+    "lead": "Purple Ink Games ha come obiettivo creare giochi interessanti e indimenticabili. Ogni gioco nasce per offrire regole chiare, meccaniche innovative e un'identità riconoscibile.",
+    "players": "{min}-{max} giocatori",
+    "designers": "Autori",
+    "status": {
+      "in-sviluppo": "In sviluppo"
+    },
+    "discover": "Scopri {title}",
+    "factionsTitle": "Le Famiglie di Crystalvale",
+    "faqTitle": "Domande frequenti",
+    "resourcesTitle": "Regole e strumenti",
+    "links": "Dove trovarlo",
+    "details": {
+      "title": "Dettagli",
+      "players": "Giocatori",
+      "time": "Durata",
+      "age": "Età",
+      "languages": "Lingue",
+      "components": "Componenti"
+    },
+    "crestAlt": "{crest}, stemma della famiglia {family}"
+  },
+  "newsletter": {
+    "title": "Resta aggiornato",
+    "lead": "Novità sui nostri giochi, dietro le quinte e date delle fiere. Niente altro.",
+    "label": "Il tuo indirizzo email",
+    "placeholder": "La tua email",
+    "submit": "Iscriviti",
+    "note": "Gratis · Niente spam · Disdici quando vuoi"
+  },
+  "footer": {
+    "social": "Seguici",
+    "legal": "Note legali",
+    "privacy": "Privacy Policy",
+    "terms": "Termini e condizioni"
+  },
+  "contact": {
+    "emailTitle": "Scrivici",
+    "write": "Scrivici una email"
+  },
+  "diary": {
+    "by": "di",
+    "chapter": "Capitolo",
+    "of": "di",
+    "nav": "Altri capitoli",
+    "backToIndex": "Tutti i capitoli"
+  },
+  "consent": {
+    "label": "Consenso ai cookie",
+    "text": "Usiamo Google Analytics per sapere quante persone visitano il sito e quali pagine leggono. Lo attiviamo solo se accetti.",
+    "accept": "Accetta",
+    "deny": "Rifiuta",
+    "preferences": "Preferenze cookie"
+  },
+  "legal": {
+    "updated": "Ultimo aggiornamento:"
+  }
+}

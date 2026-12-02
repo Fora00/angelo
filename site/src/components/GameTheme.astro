@@ -1,0 +1,48 @@
+---
+/**
+ * Scopes a game's accent colours to one page.
+ *
+ * The design system's whole point is that components consume semantic roles
+ * (`var(--accent)`) rather than primitives, so re-declaring those roles inside
+ * a scope re-themes everything within it with zero component edits. This is
+ * the same re-theming contract the factory uses per site, applied per page.
+ *
+ * Three blocks, not one — the same rule as `theme.css`. A single flat override
+ * would also beat the design system's dark-mode block, so a game themed for
+ * white paper would keep its light-on-light button when the viewer prefers
+ * dark. `:root` carries `data-theme`, the scope carries `data-game`.
+ */
+interface ThemeColors {
+  accent: string;
+  accentHover: string;
+  accentMuted: string;
+  accentContrast: string;
+}
+
+interface Props {
+  /** Matches the `data-game` attribute the layout puts on <body>. */
+  scope: string;
+  theme: { light: ThemeColors; dark: ThemeColors };
+}
+
+const { scope, theme } = Astro.props;
+
+const vars = (c: ThemeColors) =>
+  [
+    `--accent:${c.accent}`,
+    `--accent-hover:${c.accentHover}`,
+    `--accent-muted:${c.accentMuted}`,
+    `--accent-contrast:${c.accentContrast}`,
+    `--focus:${c.accent}`,
+  ].join(";");
+
+const sel = `[data-game="${scope}"]`;
+
+const css = [
+  `${sel}{${vars(theme.light)}}`,
+  `@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) ${sel}{${vars(theme.dark)}}}`,
+  `:root[data-theme="dark"] ${sel}{${vars(theme.dark)}}`,
+].join("");
+---
+
+<style set:html={css} is:inline></style>

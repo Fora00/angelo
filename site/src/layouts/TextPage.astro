@@ -1,0 +1,56 @@
+---
+import PreviewNote from "@factory/design-system/components/PreviewNote.astro";
+import { review } from "../lib/review.ts";
+import Container from "@factory/design-system/components/Container.astro";
+import Section from "@factory/design-system/components/Section.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Prose from "@factory/design-system/components/Prose.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import { breadcrumbsLd } from "@factory/common";
+
+import BaseLayout from "./BaseLayout.astro";
+import { site } from "../site.config.ts";
+import { i18n } from "../i18n/dictionaries.ts";
+import { url } from "../lib/path.ts";
+
+/**
+ * A long page of plain text: Privacy Policy, Termini e condizioni. The body is a
+ * Markdown file in `src/content/pages/`, passed in as the default slot; its
+ * frontmatter gives title, summary and the date of the last update.
+ */
+interface Props {
+  title: string;
+  /** A review mark for Angelo on the title (preview only). */
+  note?: string;
+  summary: string;
+  /** YYYY-MM-DD. */
+  updated: string;
+}
+
+const { title, summary, updated, note } = Astro.props;
+const t = i18n.useTranslations("it");
+
+const date = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+  new Date(`${updated}T00:00:00Z`),
+);
+
+const jsonLd = [breadcrumbsLd(site, [{ name: t("nav.home"), path: url("/") }, { name: title }])];
+---
+
+<BaseLayout title={title} description={summary} jsonLd={jsonLd}>
+  <main id="main">
+    <Section space="md" as="article">
+      <Container width="reading">
+        <Stack gap="md">
+          {note ? <PreviewNote note={note} label={review.label}><Heading level={1} size="title">{title}</Heading></PreviewNote> : <Heading level={1} size="title">{title}</Heading>}
+          <p class="text-sm text-ink-muted">
+            {t("legal.updated")} <time datetime={updated}>{date}</time>
+          </p>
+          <Prose>
+            <slot />
+          </Prose>
+        </Stack>
+      </Container>
+    </Section>
+  </main>
+</BaseLayout>

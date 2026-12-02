@@ -1,0 +1,10 @@
+---
+import { review } from "../lib/review.ts";
+// Kept at the live site's own URL, so links to it survive a switch.
+import TextPage from "../layouts/TextPage.astro";
+import { Content, frontmatter as page } from "../content/pages/privacy.md";
+---
+
+<TextPage note={review.privacy} title={page.title} summary={page.summary} updated={page.updated}>
+  <Content />
+</TextPage>

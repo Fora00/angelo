@@ -1,0 +1,99 @@
+---
+import { Image } from "astro:assets";
+import Container from "@factory/design-system/components/Container.astro";
+import Section from "@factory/design-system/components/Section.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import { breadcrumbsLd } from "@factory/common";
+
+import BaseLayout from "../../../../../layouts/BaseLayout.astro";
+import GameTheme from "../../../../../components/GameTheme.astro";
+import RichText from "../../../../../components/RichText.astro";
+import { OG_WIDTH, OG_HEIGHT } from "../../../../../lib/og.ts";
+import { site } from "../../../../../site.config.ts";
+import { url } from "../../../../../lib/path.ts";
+import { bilingualPaths, useLocale } from "../../../../../lib/locale.ts";
+import { GAME_ID, crystalEchoes } from "../../../../../lib/crystalvale.ts";
+import { chapters, chapterPath } from "../../../../../lib/diary.ts";
+import { frontmatter as itPage } from "../../../../../content/pages/diario.md";
+import { frontmatter as enPage } from "../../../../../content/en/pages/diario.md";
+import logo from "../../../../../assets/diario/logo-e-creature.png";
+
+export const getStaticPaths = bilingualPaths;
+
+const { locale, t, lp } = useLocale(Astro);
+const page = locale === "en" ? enPage : itPage;
+const game = await crystalEchoes(locale);
+const all = await chapters(locale);
+const gamePath = lp(`/giochi/${GAME_ID}/`);
+
+const jsonLd = [
+  breadcrumbsLd(site, [
+    { name: t("nav.home"), path: lp("/") },
+    { name: t("games.title"), path: lp("/giochi/") },
+    { name: game.data.title, path: gamePath },
+    { name: page.title },
+  ]),
+];
+
+const og = { src: url(`/og/${GAME_ID}.jpeg`), alt: game.data.coverAlt, width: OG_WIDTH, height: OG_HEIGHT };
+---
+
+<BaseLayout title={`${page.title} · ${game.data.title}`} description={page.summary} jsonLd={jsonLd} image={og} gameScope={GAME_ID} bilingual>
+  <GameTheme slot="head" scope={GAME_ID} theme={game.data.theme} />
+
+  <main id="main">
+    <Section space="md">
+      <Container width="reading">
+        <Stack gap="md">
+          <a href={gamePath} class="inline-block py-1 text-sm text-accent underline underline-offset-4">← {game.data.title}</a>
+          <Heading level={1}>{page.title}</Heading>
+          <p class="text-sm text-ink-muted">{t("diary.by")} {page.author}</p>
+          <p class="text-lg text-ink text-pretty [&_a]:text-accent [&_a]:underline">
+            <RichText text={page.intro} />
+          </p>
+          <Image
+            src={logo}
+            alt={locale === "en" ? "The Crystal Echoes logo with Dung, a Greenshard with crystal horns, and Bulbo" : "Il logo di Crystal Echoes con Sterco, un Verdischegge dalle corna di cristallo e Bulbo"}
+            width={480}
+            height={Math.round((480 * logo.height) / logo.width)}
+            widths={[320, 480, 960]}
+            sizes="(min-width: 640px) 30rem, 90vw"
+            format="avif"
+            loading="eager"
+            class="mx-auto w-full max-w-[30rem]"
+          />
+        </Stack>
+      </Container>
+    </Section>
+
+    <Section space="md" tone="muted">
+      <Container width="reading">
+        <Stack gap="md">
+          <Heading level={2}>{page.chaptersTitle}</Heading>
+          <ol class="grid list-none gap-4 p-0">
+            {all.map((chapter) => (
+              <li>
+                <a
+                  href={chapterPath(chapter.id, locale)}
+                  class="group flex gap-4 rounded-[var(--radius-card)] border border-line bg-surface-raised p-4 hover:border-accent"
+                >
+                  <span aria-hidden="true" class="font-display text-2xl font-bold text-accent">
+                    {chapter.data.order}
+                  </span>
+                  <span>
+                    <span class="block font-display text-lg font-bold text-ink group-hover:text-accent">
+                      <span class="sr-only">{t("diary.chapter")} {chapter.data.order}: </span>
+                      {chapter.data.title}
+                    </span>
+                    <span class="mt-1 block text-sm text-ink-muted text-pretty">{chapter.data.summary}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </Stack>
+      </Container>
+    </Section>
+  </main>
+</BaseLayout>

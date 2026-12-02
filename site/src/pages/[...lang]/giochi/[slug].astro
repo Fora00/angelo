@@ -1,0 +1,316 @@
+---
+import PreviewNote from "@factory/design-system/components/PreviewNote.astro";
+import { review } from "../../../lib/review.ts";
+import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { getCollection, render } from "astro:content";
+import Container from "@factory/design-system/components/Container.astro";
+import Section from "@factory/design-system/components/Section.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Prose from "@factory/design-system/components/Prose.astro";
+import Faq from "@factory/design-system/components/Faq.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import Button from "@factory/design-system/components/Button.astro";
+import { gameLd, breadcrumbsLd } from "@factory/common";
+
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import GameTheme from "../../../components/GameTheme.astro";
+import GameResources from "../../../components/GameResources.astro";
+import { OG_WIDTH, OG_HEIGHT } from "../../../lib/og.ts";
+import { site } from "../../../site.config.ts";
+import { url } from "../../../lib/path.ts";
+import { LOCALES, langParam, useLocale } from "../../../lib/locale.ts";
+import { localizeGame } from "../../../lib/l10n.ts";
+
+/** Astro types `Astro.props` from this interface; without it `game` is `unknown`. */
+interface Props {
+  source: CollectionEntry<"games">;
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const games = await getCollection("games");
+  return LOCALES.flatMap((locale) =>
+    games.map((game) => ({ params: { lang: langParam(locale), slug: game.id }, props: { source: game } })),
+  );
+};
+
+const { source } = Astro.props;
+const { locale, t, lp } = useLocale(Astro);
+const game = await localizeGame(source, locale);
+
+// Astro 7: render() is imported, not a method on the entry (DECISIONS.md).
+const { Content } = await render(game.entry);
+
+const path = lp(`/giochi/${game.id}/`);
+const { factions, links, cover, outro, faq, resources } = game.data;
+
+/** A family's text, verbatim, one <p> per blank-line-separated paragraph. */
+const paragraphs = (text: string) => text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+
+// Covers differ in shape (Crystal Echoes is landscape, SketchINK's box is
+// portrait), so the height follows the source rather than a fixed ratio —
+// a fixed width AND height makes astro:assets crop.
+const coverWidth = 640;
+const coverHeight = Math.round((coverWidth * cover.height) / cover.width);
+const portrait = cover.height > cover.width;
+
+// The live site's "Dettagli" block, as a definition list. Only what the entry has.
+const time = game.data.playTimeMinutes;
+const details = [
+  { term: t("games.details.players"), value: `${game.data.players.min}–${game.data.players.max}` },
+  time && {
+    term: t("games.details.time"),
+    value: time.min === time.max ? `${time.max} min` : `${time.min}–${time.max} min`,
+  },
+  game.data.ageFrom && {
+    term: t("games.details.age"),
+    value: `${game.data.ageFrom}+`,
+    review: game.id === "sketchink" ? review.sketchinkAge : undefined,
+  },
+  game.data.languages.length > 0 && {
+    term: t("games.details.languages"),
+    value: game.data.languages.join(", "),
+  },
+].filter((d): d is { term: string; value: string; review?: string } => Boolean(d));
+
+// Composed at build time by src/pages/og/[...slug].jpeg.ts.
+const og = {
+  src: url(`/og/${game.id}.jpeg`),
+  alt: game.data.coverAlt,
+  width: OG_WIDTH,
+  height: OG_HEIGHT,
+};
+
+const jsonLd = [
+  gameLd(site, {
+    name: game.data.title,
+    description: game.data.summary,
+    path,
+    image: og.src,
+    authorNames: game.data.designers,
+    numberOfPlayers: game.data.players,
+    playTimeMinutes: game.data.playTimeMinutes,
+    typicalAgeRange: game.data.ageFrom ? `${game.data.ageFrom}-` : undefined,
+    // Ties the Gamefound campaign and the BGG entry to this same Game node,
+    // so the three listings read as one game rather than three.
+    sameAs: links.filter((link) => link.sameAs).map((link) => link.url),
+  }),
+  breadcrumbsLd(site, [
+    { name: t("nav.home"), path: lp("/") },
+    { name: t("games.title"), path: lp("/giochi/") },
+    { name: game.data.title },
+  ]),
+  // No FAQPage node: Google no longer shows FAQ rich results (CONVENTIONS).
+];
+---
+
+<BaseLayout
+  title={game.data.title}
+  description={game.data.summary}
+  jsonLd={jsonLd}
+  image={og}
+  gameScope={game.id}
+  bilingual
+>
+  <GameTheme slot="head" scope={game.id} theme={game.data.theme} />
+
+  <main id="main">
+    <Section space="md">
+      <Container>
+        <div class="grid items-center gap-10 md:grid-cols-2">
+          <Stack gap="md" align="start">
+            <Heading level={1}>{game.data.title}</Heading>
+            <p class="max-w-reading text-lg text-ink-muted text-pretty">
+              {game.data.tagline}
+            </p>
+            <p class="text-sm text-ink-muted">
+              {t("games.players", {
+                min: game.data.players.min,
+                max: game.data.players.max,
+              })}
+              {
+                game.data.designers.length > 0 && (
+                  <>
+                    {" · "}
+                    {t("games.designers")}: {game.data.designers.join(", ")}
+                  </>
+                )
+              }
+            </p>
+
+            {
+              links.length > 0 && (
+                <Stack gap="sm" align="start">
+                  <p class="text-sm font-semibold text-ink">{t("games.links")}</p>
+                  <ul class="flex list-none flex-wrap gap-3 p-0">
+                    {links.map((link) => (
+                      <li>
+                        <Button href={link.url} variant="secondary" size="sm" external>
+                          {link.label}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </Stack>
+              )
+            }
+          </Stack>
+
+          <Image
+            src={cover}
+            alt={game.data.coverAlt}
+            width={coverWidth}
+            height={coverHeight}
+            widths={[400, 640, 900]}
+            format="avif"
+            sizes="(min-width: 768px) 32rem, 92vw"
+            loading="eager"
+            class:list={[
+              "w-full",
+              // Transparent box renders sit on the page without a frame; a
+              // portrait box is narrowed so it does not tower over the text.
+              portrait && "mx-auto max-w-sm",
+            ]}
+          />
+        </div>
+      </Container>
+    </Section>
+
+    <Section space="md" as="article">
+      <Container width="reading">
+        <Stack gap="lg">
+          <Prose>
+            <Content />
+          </Prose>
+
+          <div class="grid items-start gap-8 sm:grid-cols-2">
+            {
+              game.data.artwork && (
+                <Image
+                  src={game.data.artwork.src}
+                  alt={game.data.artwork.alt}
+                  width={280}
+                  height={Math.round((280 * game.data.artwork.src.height) / game.data.artwork.src.width)}
+                  widths={[280, 560]}
+                  format="avif"
+                  sizes="280px"
+                  class="mx-auto w-full max-w-[280px]"
+                />
+              )
+            }
+            {/* With an illustration, details and components stack beside it;
+                without one, they sit side by side. */}
+            <div class:list={[game.data.artwork ? "flex flex-col gap-8" : "contents"]}>
+            <Stack gap="sm">
+              <Heading level={2} size="md">{t("games.details.title")}</Heading>
+              <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+                {details.map((d) => (
+                  <>
+                    <dt class="text-ink-muted">{d.term}</dt>
+                    <dd class="font-semibold text-ink">
+                      {d.review ? <PreviewNote note={d.review} label={review.label}>{d.value}</PreviewNote> : d.value}
+                    </dd>
+                  </>
+                ))}
+              </dl>
+            </Stack>
+
+            {
+              game.data.components.length > 0 && (
+                <Stack gap="sm">
+                  <Heading level={2} size="md">{t("games.details.components")}</Heading>
+                  <ul class="list-disc space-y-1 pl-5 text-ink">
+                    {game.data.components.map((c) => <li>{c}</li>)}
+                  </ul>
+                </Stack>
+              )
+            }
+            </div>
+          </div>
+
+          {resources.length > 0 && <GameResources title={t("games.resourcesTitle")} items={resources} />}
+        </Stack>
+      </Container>
+    </Section>
+
+    {
+      factions.length > 0 && (
+        <Section space="md" tone="muted">
+          <Container>
+            <Stack gap="xl">
+              <Heading level={2} class="text-center">{t("games.factionsTitle")}</Heading>
+
+              {/* Text beside the crest, the crest alternating right / left down
+                  the page: Angelo's own layout notes in Testo sito.docx. */}
+              {factions.map((faction, i) => (
+                <article
+                  class:list={[
+                    "grid items-center gap-6 md:gap-12",
+                    i % 2 === 0 ? "md:grid-cols-[1fr_14rem]" : "md:grid-cols-[14rem_1fr]",
+                  ]}
+                >
+                  <Image
+                    src={faction.logo}
+                    alt={t("games.crestAlt", { crest: faction.crest, family: faction.name })}
+                    width={224}
+                    height={Math.round((224 * faction.logo.height) / faction.logo.width)}
+                    widths={[160, 224, 448]}
+                    sizes="(min-width: 768px) 224px, 160px"
+                    class:list={[
+                      "mx-auto w-40 rounded-[var(--radius-card)] md:w-56",
+                      i % 2 === 0 ? "md:order-2" : "md:order-1",
+                    ]}
+                  />
+                  <Stack gap="sm" class:list={[i % 2 === 0 ? "md:order-1" : "md:order-2"]}>
+                    <Heading level={3} size="lg">
+                      {faction.name === "Verdischegge" ? (
+                        <PreviewNote note={review.verdischegge} label={review.label}>{faction.name}</PreviewNote>
+                      ) : (
+                        faction.name
+                      )}
+                    </Heading>
+                    <p class="text-sm font-semibold text-accent">{faction.crest}</p>
+                    {paragraphs(faction.text).map((p) => (
+                      <p class="max-w-reading text-ink text-pretty leading-relaxed">{p}</p>
+                    ))}
+                  </Stack>
+                </article>
+              ))}
+            </Stack>
+          </Container>
+        </Section>
+      )
+    }
+
+    {
+      outro && (
+        <Section space="md">
+          <Container width="reading">
+            <Stack gap="md" align="center" class="text-center">
+              <Heading level={2}>{outro.title}</Heading>
+              <p class="text-lg text-ink text-pretty">{outro.text}</p>
+              {outro.question && <p class="text-ink-muted text-pretty">{outro.question}</p>}
+              <Button href={lp(outro.link.path)}>{outro.link.label}</Button>
+            </Stack>
+          </Container>
+        </Section>
+      )
+    }
+
+    {
+      faq.length > 0 && (
+        <Section space="md" tone="muted">
+          <Container width="reading">
+            <Stack gap="md">
+              <PreviewNote note={review.faq} label={review.label}>
+                <Heading level={2}>{t("games.faqTitle")}</Heading>
+              </PreviewNote>
+              <Faq items={faq} />
+            </Stack>
+          </Container>
+        </Section>
+      )
+    }
+  </main>
+</BaseLayout>

@@ -1,0 +1,56 @@
+/*
+ * Purple Ink Games — brand tokens.
+ *
+ * Order is load-bearing: the design system declares the primitives, then this
+ * file overrides them. Reversing it silently does nothing (CONVENTIONS.md).
+ * No `@source` line here on purpose — theme.css carries its own.
+ *
+ * Sampled from `ispiration/esempio-sito/WhatsApp Image 2026-08-31 at 10.24.46.jpeg`
+ * (the octopus wordmark): near-white ground #fefefe, ink #3c1458–#54286b,
+ * mid stroke #775789. Hue is consistently ~312 across every sampled stroke.
+ *
+ * Two ramps, matching the logo's own logic — white paper, purple ink:
+ *   brand  = near-neutral, a whisper of purple. Becomes surface / ink / line.
+ *   accent = the saturated purple. Becomes buttons, links, focus.
+ *
+ * Every step below was contrast-checked against the roles that consume it;
+ * the tightest pairing (ink-muted on surface) is 5.67:1 and the button is
+ * 8.61:1. Do not nudge a step without re-checking — `--accent: accent-600`
+ * carries white text in light mode and `accent-400` carries dark text in dark.
+ */
+@import "@factory/design-system/theme.css";
+@import "@factory/design-system/base.css";
+
+@theme {
+  /* Display face matches the wordmark's classical Roman capitals; body is a
+     self-hosted and subset by Astro's `fonts` config (astro.config.mjs).
+     Body deliberately stays on the design system's system stack: a second
+     downloaded family costs ~25 KB of the 100 KB budget for no visible gain. */
+  --font-display: var(--font-cinzel), Georgia, serif;
+
+  /* Neutrals — paper. */
+  --color-brand-50: oklch(0.988 0.004 312);
+  --color-brand-100: oklch(0.966 0.008 312);
+  --color-brand-200: oklch(0.928 0.013 312);
+  --color-brand-300: oklch(0.868 0.019 312);
+  --color-brand-400: oklch(0.742 0.026 312);
+  --color-brand-500: oklch(0.62 0.03 312);
+  --color-brand-600: oklch(0.508 0.033 311);
+  --color-brand-700: oklch(0.415 0.035 310);
+  --color-brand-800: oklch(0.326 0.037 309);
+  --color-brand-900: oklch(0.258 0.039 308);
+  --color-brand-950: oklch(0.194 0.04 307);
+
+  /* Purple — ink. accent-600 ≈ #66387e, one step off the logo's own #65387a. */
+  --color-accent-50: oklch(0.972 0.014 313);
+  --color-accent-100: oklch(0.94 0.031 313);
+  --color-accent-200: oklch(0.882 0.058 313);
+  --color-accent-300: oklch(0.802 0.086 313);
+  --color-accent-400: oklch(0.7 0.107 313);
+  --color-accent-500: oklch(0.56 0.122 313);
+  --color-accent-600: oklch(0.43 0.12 313);
+  --color-accent-700: oklch(0.36 0.115 311);
+  --color-accent-800: oklch(0.3 0.105 309);
+  --color-accent-900: oklch(0.252 0.095 308);
+  --color-accent-950: oklch(0.205 0.082 306);
+}
