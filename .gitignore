@@ -17,6 +17,6 @@ dist/
 
 # Project notes about the client: local only, never in the public repo.
 /plan/
-inspiration/
+ispiration/
 # Snapshot of the live WordPress site (pages + original images): reference only.
 /sito-attuale/

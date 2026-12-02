@@ -1,6 +1,6 @@
 {
-  "factory": "0902775c8655",
-  "syncedAt": "2026-12-02T09:02:53.217Z",
+  "factory": "d96e847c111f",
+  "syncedAt": "2026-12-02T09:43:45.636Z",
   "files": {
     "common/package.json": "b7f3703964ee142d3ce3b7e6c1666f094a0174023e51def4c796d665bbf0547f",
     "common/src/ai/index.ts": "f295ebb95b47b0d2d58e5fb5c17da99473f39a5353392c0535ac7742857bd5f8",
@@ -59,10 +59,11 @@
     "design-system/src/theme.css": "71f91063fa650b0a3947b254bf8763db792977d6bda0631d8e478519af954f74",
     "design-system/tsconfig.json": "c133c16d6b27d54c913fc9c41547edb61c0c0c57940f4320aa197d9802755245",
     "tsconfig.base.json": "048695c1bdd53e160077cf5e5caac5b1c12d7d3a30cee3b109d022ff1223c40e",
-    "plan/CONVENTIONS.md": "dee1b5d087cd409b0651fb9e5ffb3caa94cac5a7b7b129cee924db337496f71c",
-    "plan/DECISIONS.md": "8cd77dd5a95b4040adc7045571d2e669b9798dcc98c697ebfab5f32ba1ac7907",
+    "plan/CONVENTIONS.md": "77b47c0b803a7d5cf1e971baf0811669b48faa059fe1e214dae87dc0900f099e",
+    "plan/DECISIONS.md": "3e3eefeb8429a784d4687aa1f789885ddece4fe0e32063b570d9fc6aa158e4d2",
     "scripts/_vendor.mjs": "818b196c2abc564746c81cbe1cce80a18a0ba58027a4e9bc5fef1546ebc7522f",
     "scripts/vendor-check.mjs": "4d3db5be9fa6c0a11929cdf02f0fb391ecca5ebcac75acead1500def8180fdb2",
+    "scripts/vendor-sync.mjs": "6263ddadcd3b52a9595e00aa351f23dcdc58497d815fc7d00b9fe64b87b86f00",
     "scripts/a11y.mjs": "0c4c18f5ea1a9826c1e4e35a482c3b18b5cb4fd89ff86cd8494c48a07542e135",
     "scripts/responsive.mjs": "7822e4a7b608cf2d3c0e4f735d1764d618f3228da3c93b0f11dec154adce0a47",
     "scripts/budget.mjs": "2cd25269e9b54a4091e9591461405974cda0203c17c3c0b3dd41df66b5c45c3e",
