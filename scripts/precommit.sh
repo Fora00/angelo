@@ -15,6 +15,8 @@ elif [ -f ../scripts/vendor-sync.mjs ]; then node ../scripts/vendor-sync.mjs
 else echo "vendor-sync: not available yet, skipped."
 fi
 
+echo "pre-commit: nothing private in the public repo"; pnpm repo:check
+
 # Nothing that affects the built site is staged -> nothing to check.
 if ! git diff --cached --name-only | grep -qE '^(site/|vendor/|package\.json|pnpm-(lock|workspace)\.yaml)'; then
   exit 0

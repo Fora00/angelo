@@ -17,7 +17,8 @@
     "responsive": "node vendor/scripts/responsive.mjs --package angelo --dist site/dist",
     "vendor:check": "node vendor/scripts/vendor-check.mjs",
     "prepare": "git config core.hooksPath .githooks || true",
-    "golive": "node vendor/scripts/golive.mjs"
+    "golive": "node vendor/scripts/golive.mjs",
+    "repo:check": "node vendor/scripts/repo-check.mjs"
   },
   "devDependencies": {
     "astro": "^7.4.13",
