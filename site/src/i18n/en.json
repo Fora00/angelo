@@ -73,5 +73,10 @@
   },
   "legal": {
     "updated": "Last updated:"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The address is wrong, or the page has moved.",
+    "games": "See the games"
   }
 }

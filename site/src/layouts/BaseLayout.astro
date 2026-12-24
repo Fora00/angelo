@@ -54,6 +54,8 @@ interface Props {
    * language's home instead.
    */
   bilingual?: boolean;
+  /** Never indexed, on the real site too (the 404). */
+  noindex?: boolean;
 }
 
 const {
@@ -67,6 +69,7 @@ const {
   bodyClass,
   pwa,
   bilingual = false,
+  noindex = false,
 } = Astro.props;
 
 const locale = Astro.currentLocale === "en" ? "en" : "it";
@@ -108,7 +111,7 @@ const alternates = i18n.getAlternates(path, bilingual ? [...builtLocales] : [loc
       locale={locale}
       alternates={alternates}
       bareTitle={bareTitle}
-      noindex={isDemo}
+      noindex={noindex || isDemo}
     />
 
     <JsonLd data={graph(...baseGraph(site, locale), ...jsonLd)} />

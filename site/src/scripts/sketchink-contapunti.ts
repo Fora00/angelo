@@ -146,10 +146,17 @@ function ask(title: string, text: string, ok: string): Promise<boolean> {
 }
 
 // Setup
-$("sk-setup").addEventListener("click", (e) => {
+$("sk-setup").addEventListener("click", async (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-count]");
   if (!b) return;
-  state = setCount(state, state.players.length + Number(b.dataset.count));
+  const n = state.players.length + Number(b.dataset.count);
+  // Fewer players mid-game: the last one's points would be gone for good.
+  const leaving = state.players.length - 1;
+  if (n <= leaving && state.players[leaving].score > 0) {
+    const { score } = state.players[leaving];
+    if (!(await ask(`Togliere ${displayName(state, leaving)}?`, `${score === 1 ? "Il suo punto verrà cancellato" : `I suoi ${score} punti verranno cancellati`}.`, "Togli"))) return;
+  }
+  state = setCount(state, n);
   renderSetup();
   save();
 });

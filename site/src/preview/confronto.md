@@ -2,14 +2,18 @@
 title: Il sito attuale e il nuovo, a confronto
 ---
 
-Per Angelo. Misurato il 2 dicembre 2026, stesso computer, stesso Chrome, schermo da
-telefono (390 px). Il sito attuale è www.purpleinkgames.com; il nuovo è questo che
+Per Angelo. Misurato l'8 dicembre 2026 con **Lighthouse**, lo strumento di Google
+(lo stesso di PageSpeed Insights), in modalità telefono, tre volte per pagina (contiamo
+il valore di mezzo); tutti e due i siti online, nelle stesse condizioni. Il sito attuale è www.purpleinkgames.com; il nuovo è questo che
 stai guardando: un'anteprima, che non tocca il dominio finché non decidi tu.
 
 ## In breve
 
-- **Il nuovo sito pesa da 6 a 17 volte meno** e non scarica nessuno script: le pagine
-  si aprono in circa mezzo secondo anche su un telefono lento, contro 2,5–6 secondi.
+- **Il nuovo sito pesa da 4 a 15 volte meno** e non scarica nessuno script (l'attuale
+  ne scarica 12–17 per pagina, circa 275 KB). Lighthouse gli dà **100 in prestazioni e
+  in accessibilità su ogni pagina**.
+- **Il sito attuale per Google è già veloce** (94–100 in prestazioni): la differenza si
+  vede su un telefono lento davvero, dove il diario compare in 6,8 secondi contro 1,8.
 - **I contapunti diventano pagine del sito**: 32–90 KB invece di 42–82 MB, funzionano
   in verticale, senza rete al tavolo, e si installano sul telefono come un'app
   (anche su iPhone, che oggi non ha l'app Android).
@@ -17,33 +21,63 @@ stai guardando: un'anteprima, che non tocca il dominio finché non decidi tu.
 - **Il sito attuale lo modifichi da solo.** Il nuovo, oggi, no: ogni modifica passa da
   noi. È il vero punto della scelta (vedi in fondo).
 
-## Peso e velocità, pagina per pagina
+## I voti di Lighthouse
 
-Dati scaricati a cache vuota. Il nuovo sito è misurato in locale **senza compressione**,
-quindi i suoi numeri sono per eccesso: online peserà ancora meno.
+Da 0 a 100; sopra 90 è "buono". Attuale → nuovo.
+
+| Pagina | Prestazioni | Accessibilità | Buone pratiche | SEO |
+| --- | ---: | ---: | ---: | ---: |
+| Home | 99 → 100 | 94 → 100 | 96 → 96 | 100 → 66* |
+| Crystal Echoes | 97 → 100 | 96 → 100 | 96 → 96 | 100 → 66* |
+| SketchINK | 99 → 100 | 96 → 100 | 96 → 96 | 100 → 66* |
+| Le creature | 96 → 100 | 96 → 100 | 96 → 96 | 100 → 66* |
+| Impara a giocare | 100 → 100 | 96 → 100 | 96 → 96 | 100 → 66* |
+| Diario di sviluppo | 95 → 100 | 96 → 100 | 96 → 96 | 100 → 66* |
+| Contatti | 94 → 100 | 96 → 100 | 96 → 96 | 100 → 66* |
+| Home in inglese | 98 → 100 | 94 → 100 | 96 → 96 | 92 → 66* |
+
+\* Il 66 viene da un solo controllo: questa anteprima chiede apposta a Google di non
+indicizzarla, per non fare concorrenza al sito vero. È l'unico che non passa; sul
+dominio vero sarebbe 100.
+
+Cosa trova Lighthouse nel sito attuale: un link riconoscibile solo dal colore (chi non
+distingue bene i colori non lo vede), in home titoli che saltano un livello, ruoli sbagliati
+per i lettori di schermo; nella home inglese, un link con testo generico ("Learn more").
+Le "buone pratiche" a 96 in tutti e due: immagini un po' piccole per gli schermi
+molto nitidi (nel nuovo è solo il logo in alto, corretto dopo questa misura).
+
+## Peso, pagina per pagina
+
+Tutto quello che il telefono scarica alla prima visita, già compresso.
 
 | Pagina | Attuale | Nuovo | Richieste (attuale → nuovo) | Script |
 | --- | ---: | ---: | ---: | ---: |
-| Home | 957 KB | 121 KB | 37 → 8 | 13 → 0 |
-| Crystal Echoes | 1.021 KB | 78 KB | 37 → 9 | 15 → 0 |
-| SketchINK | 786 KB | 76 KB | 30 → 6 | 11 → 0 |
-| Le creature | 1.260 KB | 173 KB | 36 → 20 | 13 → 0 |
-| Impara a giocare | 594 KB | 95 KB | 29 → 7 | 11 → 0 |
-| Diario di sviluppo | 1.174 KB | 66 KB | 36 → 5 | 11 → 0 |
-| Contatti | 638 KB | 38 KB | 34 → 4 | 15 → 0 |
-| Home in inglese | 1.169 KB | 114 KB | 40 → 7 | 16 → 0 |
+| Home | 970 KB | 139 KB | 38 → 8 | 14 → 0 |
+| Crystal Echoes | 1.036 KB | 124 KB | 39 → 7 | 16 → 0 |
+| SketchINK | 802 KB | 138 KB | 32 → 7 | 12 → 0 |
+| Le creature | 1.060 KB | 288 KB | 36 → 21 | 14 → 0 |
+| Impara a giocare | 609 KB | 142 KB | 31 → 8 | 12 → 0 |
+| Diario di sviluppo | 1.098 KB | 112 KB | 35 → 6 | 12 → 0 |
+| Contatti | 654 KB | 45 KB | 36 → 5 | 16 → 0 |
+| Home in inglese | 1.185 KB | 140 KB | 42 → 8 | 17 → 0 |
 
-**Telefono lento simulato** (rete 4G lenta e processore 4 volte più lento, come fa
-Google per misurare i siti). Tempo prima che compaia il contenuto principale:
+Il peso conta per chi ha pochi giga o poco segnale, e per il tempo di caricamento
+reale; il voto "Prestazioni" di Lighthouse invece è una stima, e per il sito attuale
+è generosa.
+
+## Su un telefono lento davvero
+
+Lighthouse con rete 4G lenta e processore 4 volte più lento applicati davvero (non
+stimati). Tempo prima che compaia il contenuto principale (LCP): Google lo usa nel
+posizionamento, e sotto i 2,5 s è "buono".
 
 | Pagina | Attuale | Nuovo |
 | --- | ---: | ---: |
-| Home | 6,3 s | 0,6 s |
-| Crystal Echoes | 5,0 s | 0,7 s |
-| Diario di sviluppo | 6,1 s | 0,6 s |
-| Le creature | 2,4 s (pagina completa: 6,2 s) | pagina completa: 0,5 s |
+| Home | 2,4 s | 1,6 s |
+| Crystal Echoes | 3,1 s | 1,8 s |
+| Diario di sviluppo | 6,8 s | 1,8 s |
 
-Google usa questa misura (LCP) nel posizionamento: sotto i 2,5 s è "buono".
+Voto Prestazioni in queste condizioni: attuale 93, 91 e 69; nuovo 99 su tutte e tre.
 
 ## I contapunti
 

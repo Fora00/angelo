@@ -19,12 +19,12 @@ const year = new Date().getFullYear();
         <p class="font-display text-ink">{t("home.motto")}</p>
         <p class="text-sm text-ink-muted">© {year} {site.name}</p>
         <nav aria-label={t("footer.legal")}>
-          <ul class="flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-sm">
-            <li><a href={lp("/privacy-and-policy/")} class="text-ink-muted underline underline-offset-2 hover:text-accent">{t("footer.privacy")}</a></li>
-            <li><a href={lp("/termini-e-condizioni/")} class="text-ink-muted underline underline-offset-2 hover:text-accent">{t("footer.terms")}</a></li>
+          <ul class="flex list-none flex-wrap gap-x-4 gap-y-1 p-0 max-sm:gap-y-0 text-sm">
+            <li><a href={lp("/privacy-and-policy/")} class="inline-flex min-h-6 items-center text-ink-muted underline underline-offset-2 hover:text-accent max-sm:min-h-11">{t("footer.privacy")}</a></li>
+            <li><a href={lp("/termini-e-condizioni/")} class="inline-flex min-h-6 items-center text-ink-muted underline underline-offset-2 hover:text-accent max-sm:min-h-11">{t("footer.terms")}</a></li>
             {analyticsOn && (
               <li>
-                <button type="button" data-consent-open hidden class="min-h-6 py-0.5 text-ink-muted underline underline-offset-2 hover:text-accent">
+                <button type="button" data-consent-open hidden class="min-h-6 py-0.5 text-ink-muted max-sm:min-h-11 underline underline-offset-2 hover:text-accent">
                   {t("consent.preferences")}
                 </button>
               </li>
@@ -36,10 +36,10 @@ const year = new Date().getFullYear();
       {
         site.links.length > 0 && (
           <nav aria-label={t("footer.social")}>
-            <ul class="flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-sm">
+            <ul class="flex list-none flex-wrap gap-x-5 gap-y-2 p-0 max-sm:gap-y-0 text-sm">
               {site.links.map((link) => (
                 <li>
-                  <a href={link.url} rel="noopener" class="text-ink-muted hover:text-accent">
+                  <a href={link.url} rel="noopener" class="inline-flex min-h-6 items-center text-ink-muted hover:text-accent max-sm:min-h-11">
                     {link.label}
                   </a>
                 </li>

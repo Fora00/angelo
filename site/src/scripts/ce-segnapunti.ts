@@ -4,8 +4,9 @@
  */
 import { rank, communityLabel } from "../lib/crystal-echoes/ranking.ts";
 import {
-  MAX_PLAYERS, MIN_PLAYERS, NAME_MAX, defaultName, loadPad, newPad, padName, resizePad, savePad, type PadState,
+  MAX_PLAYERS, MIN_PLAYERS, NAME_MAX, PAD_KEY, defaultName, loadPad, newPad, padName, resizePad, savePad, type PadState,
 } from "../lib/crystal-echoes/pad-state.ts";
+import { loadGrids, saveGrids, withoutCommunities } from "../lib/crystal-echoes/grids.ts";
 import { $, ask, el, enhance, live, readNumber, saved } from "./ce-ui.ts";
 
 const root = $("ce-pad");
@@ -15,6 +16,8 @@ let built = -1;
 
 const names = () => state.names.map((_, i) => padName(state, i));
 const persist = () => saved(savePad(state));
+/** The calculator's cards belong to these Communities: they go with the points. */
+const clearBoards = () => void saveGrids(withoutCommunities(loadGrids()));
 
 /** Builds the name and point fields; only when the number of players changes, so focus survives typing. */
 function build() {
@@ -84,7 +87,8 @@ function standings() {
   }
 
   if (r.incomplete) {
-    winner.textContent = "Scrivi i punti di tutte le Comunità.";
+    const wrong = [...root.querySelectorAll<HTMLInputElement>("[data-points]")].some((i) => i.value.trim() !== "" && readNumber(i, 9999) === null);
+    winner.textContent = wrong ? "Controlla i punti: solo numeri interi, senza spazi." : "Scrivi i punti di tutte le Comunità.";
     ranking.replaceChildren();
     return;
   }
@@ -124,12 +128,13 @@ root.addEventListener("click", (e) => {
   const hasPoints = state.points.some((p) => p !== null);
   const go = () => {
     state = resizePad(state, n);
+    clearBoards();
     persist();
     render();
   };
   if (!hasPoints) return go();
   void (async () => {
-    if (await ask("Cambiare il numero di giocatori?", "Le Comunità cambiano: i punti scritti verranno cancellati. I nomi restano.", "Cambia")) go();
+    if (await ask("Cambiare il numero di giocatori?", "Le Comunità cambiano: i punti scritti e le carte del calcolatore verranno cancellati. I nomi restano.", "Cambia")) go();
   })();
 });
 
@@ -148,13 +153,28 @@ root.addEventListener("input", (e) => {
 });
 
 $("pad-new").addEventListener("click", async () => {
-  if (!(await ask("Nuova partita?", "I punti e le carte speciali verranno cancellati. I nomi restano.", "Nuova partita"))) return;
+  if (!(await ask("Nuova partita?", "I punti e le carte del calcolatore verranno cancellati. I nomi restano.", "Nuova partita"))) return;
   state = { names: state.names, points: state.points.map(() => null), specials: state.specials.map(() => null) };
+  clearBoards();
   persist();
   built = -1;
   render();
   live("Nuova partita.");
   $("pad-pts-0").focus();
+});
+
+// Back button, or the calculator in another tab: this page may still hold the points
+// of before, and the next key typed would write them over the new ones.
+function reread() {
+  state = loadPad() ?? newPad();
+  built = -1;
+  render();
+}
+addEventListener("pageshow", (e) => {
+  if (e.persisted) reread();
+});
+addEventListener("storage", (e) => {
+  if (e.key === PAD_KEY) reread();
 });
 
 enhance();

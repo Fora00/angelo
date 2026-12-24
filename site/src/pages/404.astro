@@ -1,0 +1,34 @@
+---
+import Container from "@factory/design-system/components/Container.astro";
+import Section from "@factory/design-system/components/Section.astro";
+import Stack from "@factory/design-system/components/Stack.astro";
+import Heading from "@factory/design-system/components/Heading.astro";
+import Button from "@factory/design-system/components/Button.astro";
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { i18n } from "../i18n/dictionaries.ts";
+import { localePath } from "../lib/locale.ts";
+
+/**
+ * One 404 for both languages: the host serves it for any missing URL, so the
+ * page cannot know the visitor's language and says it twice.
+ */
+const it = i18n.useTranslations("it");
+const en = i18n.useTranslations("en");
+---
+
+<BaseLayout title={`${it("notFound.title")} · ${en("notFound.title")}`} noindex>
+  <main id="main">
+    <Section space="lg">
+      <Container width="reading">
+        <Stack gap="md" align="start">
+          <Heading level={1}>{it("notFound.title")}</Heading>
+          <p class="text-lg text-pretty">{it("notFound.body")}</p>
+          <Button href={localePath("/giochi/", "it")}>{it("notFound.games")}</Button>
+          <p class="mt-6 text-lg text-pretty" lang="en">{en("notFound.title")}. {en("notFound.body")}</p>
+          <Button href={localePath("/giochi/", "en")} variant="secondary" lang="en">{en("notFound.games")}</Button>
+        </Stack>
+      </Container>
+    </Section>
+  </main>
+</BaseLayout>

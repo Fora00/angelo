@@ -21,6 +21,10 @@ export const site = defineSiteConfig({
   // Angelo's own words, from the live site's home (2026-12-01).
   description:
     "Purple Ink Games è una casa editrice indipendente di giochi da tavolo. Mettiamo al centro la creatività, la cura dei dettagli e la passione per i giochi da tavolo.",
+  // Angelo's own English, as on /en/ (`home.description` in i18n/en.json); used in JSON-LD.
+  descriptions: {
+    en: "Purple Ink Games is an independent board game publisher. We focus on creativity, attention to detail, and a passion for board games.",
+  },
 
   locales: {
     default: "it",

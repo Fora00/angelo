@@ -366,6 +366,10 @@ const og = { src: url("/og/sketchink.jpeg"), alt: "La scatola di SketchINK", wid
     padding: 0.6rem 0.9rem;
     font-size: 1.15rem;
   }
+  /* The CSS reset drops the browser's centring; :where lets a sheet place itself. */
+  :where(.sk-dialog) {
+    margin: auto;
+  }
   .sk-dialog {
     font-family: "SketchINK", system-ui, sans-serif;
     color: var(--sk-ink);

@@ -3,39 +3,29 @@
  * Scoring is lib/crystal-echoes/score.ts; this file draws the board and listens.
  */
 import { CARD, GROUPS, isCardId, type CardId } from "../lib/crystal-echoes/cards.ts";
-import { CELLS, canPlace, emptyGrid, scoreCommunity } from "../lib/crystal-echoes/score.ts";
+import { canPlace, emptyGrid, scoreCommunity } from "../lib/crystal-echoes/score.ts";
+import { boardOf, loadGrids, saveGrids, withBoard, type BoardKey } from "../lib/crystal-echoes/grids.ts";
 import { communityLabel } from "../lib/crystal-echoes/ranking.ts";
 import { loadPad, padName, savePad } from "../lib/crystal-echoes/pad-state.ts";
 import { $, ask, el, enhance, live, saved } from "./ce-ui.ts";
 
-const KEY = "pig-crystal-echoes-comunita";
 const images = JSON.parse($("ce-card-images").textContent ?? "{}") as Record<CardId, { src: string; srcset: string }>;
 
 const where = (i: number) => `riga ${Math.floor(i / 4) + 1}, colonna ${(i % 4) + 1}`;
 
-function load(): (CardId | null)[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as { grid?: unknown } | null;
-    if (raw && Array.isArray(raw.grid) && raw.grid.length === CELLS) {
-      const grid = raw.grid.map((v) => (isCardId(v) ? v : null));
-      // Specials stay unique even if the stored grid says otherwise.
-      return grid.map((id, i) => (id && !canPlace(grid.slice(0, i), i, id) ? null : id));
-    }
-  } catch { /* fall through */ }
-  return emptyGrid();
-}
-let grid = load();
+// Which Community: "Calcola" on the pad says it (?c=1); otherwise the last one open.
+const pad = loadPad();
+const asked = new URLSearchParams(location.search).get("c") ?? "";
+const fromPad = pad !== null && /^\d+$/.test(asked) && Number(asked) < pad.points.length;
+const last = loadGrids().last;
+const board: BoardKey = fromPad ? Number(asked) : pad && last !== "free" && last < pad.points.length ? last : "free";
+let grid = boardOf(loadGrids(), board);
 /** The cell the sheet is editing. */
 let selected = 0;
 /** The family shown when the sheet opens: the last one used. */
 let family = "F";
-const save = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ grid }));
-  } catch {
-    saved(false);
-  }
-};
+// Read again before writing: another tab may have saved another Community.
+const save = () => saved(saveGrids(withBoard(loadGrids(), board, grid)));
 
 const cells = [...document.querySelectorAll<HTMLButtonElement>(".calc-cell")];
 const sheet = $<HTMLDialogElement>("calc-sheet");
@@ -165,16 +155,14 @@ $("calc-reset").addEventListener("click", async () => {
 });
 
 // "Usa nel segnapunti": only when a score pad exists on this device.
-const pad = loadPad();
 if (pad) {
   const select = $<HTMLSelectElement>("calc-community");
   const names = pad.names.map((_, i) => padName(pad, i));
   select.replaceChildren(...pad.points.map((_, k) => el("option", { value: String(k), textContent: communityLabel(k, names) })));
-  const wanted = Number(new URLSearchParams(location.search).get("c"));
-  if (Number.isInteger(wanted) && wanted >= 0 && wanted < pad.points.length) select.value = String(wanted);
+  if (board !== "free") select.value = String(board);
   $("calc-use").hidden = false;
   // Came from the pad's "Calcola": write and go straight back.
-  const fromPad = Number.isInteger(wanted) && wanted >= 0 && wanted < pad.points.length && new URLSearchParams(location.search).has("c");
+  if (fromPad) $("calc-help").textContent = `${communityLabel(Number(asked), names)}: tocca una casella per metterci (o cambiare) una carta.`;
   if (fromPad) $("calc-write").textContent = "Scrivi e torna al segnapunti";
   $("calc-write").addEventListener("click", () => {
     const current = loadPad() ?? pad;
@@ -191,6 +179,11 @@ if (pad) {
     if (ok && fromPad) location.href = $<HTMLAnchorElement>("calc-to-pad").href;
   });
 }
+
+// Back button: the browser may show this page as it was left, with old names and cards.
+addEventListener("pageshow", (e) => {
+  if (e.persisted) location.reload();
+});
 
 enhance();
 $("ce-calc").hidden = false;
