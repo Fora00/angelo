@@ -27,7 +27,7 @@ this folder.
 ## Commands
 
 `pnpm install` · `pnpm dev` · `pnpm check` · `pnpm build` · `pnpm budget` (100 KB first visit, zero JS) ·
-`pnpm a11y [--only light|dark]` · `pnpm vendor:check`.
+`pnpm a11y [--only light|dark]` · `pnpm responsive [--shots <dir>]` · `pnpm vendor:check`.
 Preview build as CI does it: `cd site && SITE_BASE=/x/ SITE_ORIGIN=https://fora00.github.io PUBLIC_DEMO=1 pnpm build`,
 then `pnpm budget --base /x/` and `pnpm a11y --base /x/`. Every internal path goes through
 `url()` (`site/src/lib/path.ts`); rebuild with plain `pnpm build` afterwards.
