@@ -23,6 +23,8 @@ const { locale, t, lp } = useLocale(Astro);
 const { Content, frontmatter: page } = locale === "en" ? enPage : itPage;
 const game = await crystalEchoes(locale);
 const all = await creatures(locale);
+// The widest painting of the world: a Kurma carries a whole landscape on its back.
+const opening = all.find((creature) => creature.id === "kurma")!;
 const gamePath = lp(`/giochi/${GAME_ID}/`);
 
 const jsonLd = [
@@ -42,26 +44,46 @@ const og = { src: url(`/og/${GAME_ID}.jpeg`), alt: game.data.coverAlt, width: OG
   <GameTheme slot="head" scope={GAME_ID} theme={game.data.theme} />
 
   <main id="main">
-    <Section space="md" as="article">
-      <Container width="reading">
-        <Stack gap="md">
-          <a href={gamePath} class="inline-block py-1 text-sm text-accent underline underline-offset-4">
-            ← {game.data.title}
-          </a>
+    <Section space="flush" as="article" class="pt-6 pb-10 sm:pb-14">
+      <Container>
+        <a href={gamePath} class="inline-block py-1 text-sm text-accent underline underline-offset-4">
+          ← {game.data.title}
+        </a>
+        <Image
+          src={opening.data.image}
+          alt={opening.data.imageAlt}
+          width={1088}
+          height={544}
+          fit="cover"
+          position="top"
+          widths={[360, 720, 1088, 1862]}
+          sizes="(min-width: 1152px) 1088px, 92vw"
+          format="avif"
+          loading="eager"
+          class="mt-3 aspect-[2/1] w-full rounded-card object-cover object-top shadow-lift md:aspect-[5/2]"
+        />
+      </Container>
+      {/* Title beside the text on a wide screen: same words, less height, so the
+          creatures start higher. */}
+      <Container class="mt-8 sm:mt-10">
+        <div class="mx-auto grid max-w-reading gap-6 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_40rem] lg:gap-12">
           <Heading level={1}>{page.title}</Heading>
           <Prose class="text-lg">
             <Content />
           </Prose>
-        </Stack>
+        </div>
       </Container>
     </Section>
 
-    <Section space="md" tone="muted">
+    <Section space="sm" tone="muted">
       <Container>
-        <Stack gap="lg">
-          <Stack gap="sm" class="max-w-reading">
+        <Stack gap="md">
+          <Stack gap="sm">
             <Heading level={2} id="creature">{page.creaturesTitle}</Heading>
-            {page.creaturesIntro.map((p: string) => <p class="text-ink text-pretty">{p}</p>)}
+            {/* Two columns on a wide screen, so the gallery starts higher. */}
+            <div class="max-w-reading space-y-3 lg:max-w-none lg:columns-2 lg:gap-12">
+              {page.creaturesIntro.map((p: string) => <p class="break-inside-avoid text-ink text-pretty">{p}</p>)}
+            </div>
           </Stack>
 
           {/* A gallery: each creature's full story is on its own page, so this

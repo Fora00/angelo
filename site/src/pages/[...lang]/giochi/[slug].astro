@@ -241,24 +241,24 @@ const jsonLd = [
             <Stack gap="xl">
               <Heading level={2} class="text-center">{t("games.factionsTitle")}</Heading>
 
-              {/* Text beside the crest, the crest alternating right / left down
-                  the page: Angelo's own layout notes in Testo sito.docx. */}
+              {/* The painting takes half the row, alternating right / left down the
+                  page (Angelo's own layout notes in Testo sito.docx); on a phone it
+                  comes first, full width. The source files have transparent bands
+                  above and below the painting: the fixed ratio cuts them off. */}
               {factions.map((faction, i) => (
-                <article
-                  class:list={[
-                    "grid items-center gap-6 md:gap-12",
-                    i % 2 === 0 ? "md:grid-cols-[1fr_14rem]" : "md:grid-cols-[14rem_1fr]",
-                  ]}
-                >
+                <article class="grid items-center gap-6 md:grid-cols-2 md:gap-12">
                   <Image
                     src={faction.logo}
                     alt={t("games.crestAlt", { crest: faction.crest, family: faction.name })}
-                    width={224}
-                    height={Math.round((224 * faction.logo.height) / faction.logo.width)}
-                    widths={[160, 224, 448]}
-                    sizes="(min-width: 768px) 224px, 160px"
+                    width={640}
+                    height={520}
+                    fit="cover"
+                    widths={[360, 640, 1040]}
+                    format="avif"
+                    quality={42}
+                    sizes="(min-width: 1152px) 520px, (min-width: 768px) 45vw, 92vw"
                     class:list={[
-                      "mx-auto w-40 rounded-[var(--radius-card)] md:w-56",
+                      "w-full rounded-card shadow-lift",
                       i % 2 === 0 ? "md:order-2" : "md:order-1",
                     ]}
                   />
